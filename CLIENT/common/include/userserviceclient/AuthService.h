@@ -59,6 +59,9 @@ class USERSERVICECLIENT_EXPORT AuthService : public QObject
     void restoreSession(const QString &accessToken, const QString &refreshToken);
     bool isSessionValid() const;
 
+    // Публичный запрос refresh (для WidgetBridge, WebSocketClient и др.)
+    bool requestRefresh();
+
   signals:
     void loginCompleted(const AuthResult &result);
     void tokenRefreshed(const QString &newAccessToken, const QString &newRefreshToken);

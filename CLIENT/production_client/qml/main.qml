@@ -71,6 +71,23 @@ ApplicationWindow {
         anchors.fill: parent
         initialItem: authWindowComponent
     }
+    Connections {
+        target: activityCoordinator
+        function onSessionTimeout() {
+            console.log("[main.qml] session timeout — logout + AuthWindow")
+            root.minimumWidth = 450
+            root.maximumWidth = 450
+            root.minimumHeight = 580
+            root.maximumHeight = 580
+            root.width = 450
+            root.height = 580
+            stackView.replace(authWindowComponent)
+        }
+    }
+
+    TapHandler {
+        onTapped: if (activityCoordinator) activityCoordinator.notifyLocalActivity()
+    }
 
     Component {
         id: authWindowComponent

@@ -6,7 +6,7 @@
 #
 # Опции:
 #   -d, --default    Инфраструктура (без бизнес-сервисов)
-#   -b, --business   Инфраструктура + бизнес-сервисы (PJP, MG, BUS, PROTO)
+#   -b, --business   Инфраструктура + бизнес-сервисы (MG, BUS, PROTO)
 #   -f, --full       Все сервисы + клиент
 #   --bus-multi      N BUS (по группам из bus_instances_multi.yaml)
 #   -h, --help       Справка

@@ -207,6 +207,47 @@
 | 60 | **Баг 7:** Токен истёк → нет соединения. Refresh не работает. | `ApiClient.h/.cpp`, `AuthService.h/.cpp`, `WebSocketClient.h/.cpp`, `TokenRefreshServer.h/.cpp`, `TokenRefreshClient.h/.cpp`, `ProjectController.h/.cpp`, `AppCore.cpp`, `CMakeLists.txt` | 🟡 (собрано, `[TokenRefreshServer] listening` — есть; не проверено в рантайме) |
 | 61 | **Порция B:** Кнопка «Завершить» в ЛГ (BUS endpoint `POST /{lg_id}/complete` + клиент + диалог + MG). | `local_graphs.py`, `schemas/local_graph.py`, `LocalGraphController.h/.cpp`, `CompleteLocalGraphDialog.qml`, `qml.qrc`, `GanttEditorWindow.qml`, `AppToolBar.qml` | 🟡 (правка дана, не применена/не проверена) |
 
+### Сессия 2 (продолжение, 2026-11-30): Activity (30 мин), date_history в WS, Порция B
+
+**Завершено (проверено в рантайме):**
+- **WS snapshot (МГ):** добавлен `date_history` в `enriched_tasks` (`mastergraphs_ws.py`) — серые полосы переносов **не исчезают** после WS snapshot. Кнопка «Переносы» (`showTaskHistory`) работает.
+- **Refresh токена (сценарий 1):** активный пользователь, 15 мин, auto-refresh — проверено (после 16–17 мин паузы запросы проходят без 401). `ApiClient`, `WidgetBridge`, `WebSocketClient` — refresh по 401.
+- **ActivityCoordinator / ActivityClient (сценарий 2):** `QLocalServer` `engineering_re_activity` + `QLocalSocket` в gantt_editor. Heartbeat — только при активности (eventFilter: MouseButtonPress, KeyPress, Wheel, TouchBegin). `sessionTimeout` (30 мин) → `AuthWindow`.
+- **Порция B:** кнопка «Завершить» в ЛГ — **работает** (`CompleteLocalGraphDialog` + `LocalGraphController::completeLocalGraph` + BUS `POST /{lg_id}/complete` + MG `forecast_update`). **Окно подтверждения требует правок** (TODO).
+
+**Правки (файлы):**
+- `MG_service/app/ws/mastergraphs_ws.py` — `date_history` в `enriched_tasks`.
+- `CLIENT/common/include/ActivityClient.h`, `src/ActivityClient.cpp` — новый (ActivityClient с eventFilter).
+- `CLIENT/common/include/ActivityCoordinator.h`, `src/ActivityCoordinator.cpp` — новый (ActivityCoordinator).
+- `CLIENT/common/CMakeLists.txt` — `+ActivityClient.cpp/.h`, `+ActivityCoordinator.cpp/.h`.
+- `CLIENT/common/include/userserviceclient/AuthService.h`, `src/AuthService.cpp` — `+requestRefresh()`.
+- `CLIENT/production_client/src/qml_bridge/WidgetBridge.h/.cpp` — refresh при 401 (PendingRequest, executeRequest, enqueueAfterRefresh, onTokenRefreshed/onTokenRefreshFailed).
+- `CLIENT/production_client/src/core/AppCore.cpp` — `TokenRefreshServer` связка + `setCurrentRefreshToken` после логина + `TokenManager::setTokens` после refresh.
+- `CLIENT/production_client/main.cpp` — `ActivityCoordinator`, `WidgetBridge` ↔ `AuthService`.
+- `CLIENT/production_client/qml/main.qml` — `Connections` sessionTimeout + `TapHandler`.
+- `CLIENT/production_client/gantt_editor/main.cpp` — `ActivityClient`.
+- `CLIENT/production_client/gantt_editor/CMakeLists.txt` — `+ActivityClient`.
+- `CLIENT/production_client/gantt_editor/qml/CompleteLocalGraphDialog.qml` — **TODO:** окно подтверждения требует правок.
+- `CLIENT/production_client/gantt_editor/qml/LocalGraphEditorWindow.qml` — `+property alias completeLocalGraphDialog`, `+CompleteLocalGraphDialog { id: ... }` (в ЛГ не было — кнопка не работала).
+
+**Удалено:**
+- `PJP_SERVICE/` — сервис будет называться иначе. **PJP** — **TODO:** новое название, реализация позже.
+
+**Открыто (TODO):**
+- Окно подтверждения «Завершить задачу» в ЛГ — требует правок (UI/UX).
+- `DefaultGroupsDialog` binding loop.
+- Баг 1 (после вехи GridArea пустеет) — нужен лог.
+- Баг 3 (GridArea ↔ CalendarHeader в МГ) — TimelineController.
+- TimelineController + Zoom «Месяц».
+- Целевой период проекта.
+- Wizard инициализации МГ.
+- Согласование МГ.
+- Outbox, N+1.
+- Рефакторинг больших файлов (Шаг 7).
+- 3d: 4 состояния `local_graph_state` + «BUS недоступен».
+- Автосоздание ЛГ при `init_local_graph`.
+- gantt_editor окна не закрываются при timeout main (сценарий 2) — `ActivityCoordinator::sessionTimeout` **не** **закрывает** дочерние. **TODO.**
+
 ### 5.4. Удалить (мёртвый код) — отложено
 
 | № | Что | Файл |

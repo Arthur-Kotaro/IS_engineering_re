@@ -39,6 +39,7 @@ set(GANTT_SOURCES
     src/GanttApiClient.cpp
     src/WebSocketClient.cpp
     src/TokenRefreshClient.cpp
+    ../../common/src/ActivityClient.cpp
 )
 
 set(GANTT_HEADERS
@@ -61,12 +62,14 @@ set(GANTT_HEADERS
     include/GanttApiClient.h
     include/WebSocketClient.h
     include/TokenRefreshClient.h
+    ../../common/include/ActivityClient.h
 )
 
 add_library(GanttEditorLib STATIC ${GANTT_SOURCES} ${GANTT_HEADERS})
 
 target_include_directories(GanttEditorLib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../common/include
 )
 
 target_link_libraries(GanttEditorLib PUBLIC

@@ -202,50 +202,113 @@ void WidgetBridge::refreshAllWidgets()
     }
 }
 
-void WidgetBridge::httpRequest(const QString &url, const QString &method, const QString &token,
-                               const QString &body, const QString &callbackId)
-{
-    qDebug() << "WidgetBridge: httpRequest" << method << url << "callbackId:" << callbackId;
+// ============================================================
+// HTTP-запросы с поддержкой refresh токена (через IPC callback)
+// ============================================================
 
+void WidgetBridge::executeRequest(const PendingRequest &req)
+{
     QNetworkRequest request;
-    request.setUrl(QUrl(url));
+    request.setUrl(QUrl(req.url));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-    if (!token.isEmpty())
+    if (!m_currentToken.isEmpty())
     {
-        request.setRawHeader("Authorization", ("Bearer " + token).toUtf8());
+        request.setRawHeader("Authorization", ("Bearer " + m_currentToken).toUtf8());
     }
 
     QNetworkReply *reply = nullptr;
-    if (method == "GET")
+    if (req.method == "GET")
     {
         reply = m_networkManager->get(request);
     }
-    else if (method == "POST")
+    else if (req.method == "POST")
     {
-        reply = m_networkManager->post(request, body.toUtf8());
+        reply = m_networkManager->post(request, req.body);
     }
-    else if (method == "PUT")
+    else if (req.method == "PUT")
     {
-        reply = m_networkManager->put(request, body.toUtf8());
+        reply = m_networkManager->put(request, req.body);
     }
-    else if (method == "DELETE")
+    else if (req.method == "DELETE")
     {
         reply = m_networkManager->deleteResource(request);
     }
     else
     {
-        emit httpResponse(callbackId, 0, "Unknown method");
+        emit httpResponse(req.callbackId, 0, "Unknown method");
         return;
     }
 
     if (reply)
     {
-        m_pendingRequests[reply] = callbackId;
+        m_pendingRequests[reply] = req;
     }
     else
     {
-        emit httpResponse(callbackId, 0, "Failed to send request");
+        emit httpResponse(req.callbackId, 0, "Failed to send request");
     }
+}
+
+void WidgetBridge::enqueueAfterRefresh(const PendingRequest &req)
+{
+    m_pendingAfterRefresh.append(req);
+    qDebug() << "WidgetBridge: request queued after refresh, queue size ="
+             << m_pendingAfterRefresh.size();
+}
+
+void WidgetBridge::onTokenRefreshed(const QString& newAccessToken)
+{
+    qDebug() << "WidgetBridge: token refreshed, resuming queue (size ="
+             << m_pendingAfterRefresh.size() << ")";
+    m_currentToken = newAccessToken;
+    if (m_dataManager)
+    {
+        m_dataManager->setParameter("__access_token__", newAccessToken);
+    }
+    m_refreshing = false;
+    QList<PendingRequest> queue = m_pendingAfterRefresh;
+    m_pendingAfterRefresh.clear();
+    for (const auto &req : queue)
+    {
+        executeRequest(req);
+    }
+}
+
+void WidgetBridge::onTokenRefreshFailed()
+{
+    qDebug() << "WidgetBridge: token refresh failed, clearing queue";
+    m_refreshing = false;
+    QList<PendingRequest> queue = m_pendingAfterRefresh;
+    m_pendingAfterRefresh.clear();
+    for (const auto &req : queue)
+    {
+        emit httpResponse(req.callbackId, 401, "{\"detail\":\"Session expired\"}");
+    }
+}
+
+void WidgetBridge::httpRequest(const QString &url, const QString &method, const QString &token,
+                               const QString &body, const QString &callbackId)
+{
+    qDebug() << "WidgetBridge: httpRequest" << method << url << "callbackId:" << callbackId;
+
+    PendingRequest req;
+    req.url = url;
+    req.method = method;
+    req.body = body.toUtf8();
+    req.callbackId = callbackId;
+    req.isWorkflow = false;
+
+    if (!token.isEmpty())
+    {
+        m_currentToken = token;
+    }
+
+    if (m_refreshing)
+    {
+        enqueueAfterRefresh(req);
+        return;
+    }
+    executeRequest(req);
 }
 
 void WidgetBridge::onNetworkReplyFinished(QNetworkReply *reply)
@@ -255,19 +318,36 @@ void WidgetBridge::onNetworkReplyFinished(QNetworkReply *reply)
         return;
     }
 
-    bool isWorkflow = m_workflowRequests.value(reply, false);
-    m_workflowRequests.remove(reply);
-
-    QString callbackId = m_pendingRequests.value(reply, "");
+    PendingRequest req = m_pendingRequests.value(reply);
     m_pendingRequests.remove(reply);
 
     int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     QByteArray data = reply->readAll();
 
-    qDebug() << "WidgetBridge: onNetworkReplyFinished - callbackId:" << callbackId
-             << "status:" << status << "isWorkflow:" << isWorkflow;
+    qDebug() << "WidgetBridge: onNetworkReplyFinished - callbackId:" << req.callbackId
+             << "status:" << status << "isWorkflow:" << req.isWorkflow;
 
-    if (isWorkflow)
+    // 401 Token expired → refresh
+    if (status == 401)
+    {
+        QJsonDocument errDoc = QJsonDocument::fromJson(data);
+        QString detail = errDoc.object().value("detail").toString();
+        qDebug() << "WidgetBridge: 401 detail =" << detail;
+
+        if (detail == "Token expired" && m_onTokenExpired)
+        {
+            bool refreshRequested = m_onTokenExpired();
+            if (refreshRequested)
+            {
+                enqueueAfterRefresh(req);
+                m_refreshing = true;
+                reply->deleteLater();
+                return;
+            }
+        }
+    }
+
+    if (req.isWorkflow)
     {
         if (status == 200)
         {
@@ -280,17 +360,17 @@ void WidgetBridge::onNetworkReplyFinished(QNetworkReply *reply)
             else
             {
                 qWarning() << "WidgetBridge: workflow response parse error";
-                emit httpResponse(callbackId, status, QString::fromUtf8(data));
+                emit httpResponse(req.callbackId, status, QString::fromUtf8(data));
             }
         }
         else
         {
-            emit httpResponse(callbackId, status, QString::fromUtf8(data));
+            emit httpResponse(req.callbackId, status, QString::fromUtf8(data));
         }
     }
     else
     {
-        emit httpResponse(callbackId, status, QString::fromUtf8(data));
+        emit httpResponse(req.callbackId, status, QString::fromUtf8(data));
     }
 
     reply->deleteLater();
@@ -376,17 +456,19 @@ void WidgetBridge::sendWorkflowEvent(const QString &widgetId, const QString &eve
     payload["event_type"] = eventType;
     payload["data"] = normalizedData;
 
-    QNetworkRequest request(QUrl("http://localhost:8080/workflow/event"));
-    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-    if (!m_currentToken.isEmpty())
-    {
-        request.setRawHeader("Authorization", ("Bearer " + m_currentToken).toUtf8());
-    }
+    PendingRequest req;
+    req.url = "http://localhost:8080/workflow/event";
+    req.method = "POST";
+    req.body = QJsonDocument(payload).toJson();
+    req.callbackId = "wf_" + widgetId + "_" + QString::number(QDateTime::currentMSecsSinceEpoch());
+    req.isWorkflow = true;
 
-    QNetworkReply *reply = m_networkManager->post(request, QJsonDocument(payload).toJson());
-    m_pendingRequests[reply] =
-        "wf_" + widgetId + "_" + QString::number(QDateTime::currentMSecsSinceEpoch());
-    m_workflowRequests[reply] = true;
+    if (m_refreshing)
+    {
+        enqueueAfterRefresh(req);
+        return;
+    }
+    executeRequest(req);
 }
 
 QString WidgetBridge::getParameter(const QString &name) const
@@ -413,29 +495,28 @@ void WidgetBridge::submitForm(const QString &endpoint, const QString &method,
         url = "http://localhost:8080" + url;
     }
 
-    QNetworkRequest request{QUrl(url)};
-    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-
     QString token = m_dataManager->getParameter("__access_token__");
     if (!token.isEmpty())
     {
-        request.setRawHeader("Authorization", ("Bearer " + token).toUtf8());
+        m_currentToken = token;
     }
 
     QJsonObject normalizedBody = normalizeArrayValues(body);
     QByteArray payload = QJsonDocument(normalizedBody).toJson();
 
-    QNetworkReply *reply = nullptr;
-    if (method == "POST")
-        reply = m_networkManager->post(request, payload);
-    else if (method == "PUT")
-        reply = m_networkManager->put(request, payload);
-    else if (method == "DELETE")
-        reply = m_networkManager->deleteResource(request);
-    else
-        reply = m_networkManager->post(request, payload);
+    PendingRequest req;
+    req.url = url;
+    req.method = method;
+    req.body = payload;
+    req.callbackId = callbackId;
+    req.isWorkflow = false;
 
-    m_pendingRequests[reply] = callbackId;
+    if (m_refreshing)
+    {
+        enqueueAfterRefresh(req);
+        return;
+    }
+    executeRequest(req);
 }
 
 void WidgetBridge::setAccessToken(const QString &token)
@@ -466,9 +547,6 @@ void WidgetBridge::openGanttEditor(int projectId, bool isReadOnly)
     emit ganttEditorRequested(projectId, isReadOnly);
 }
 
-// ============================================================
-// Запуск gantt_editor как отдельного процесса
-// ============================================================
 void WidgetBridge::launchGanttEditor(int projectId, bool isReadOnly)
 {
     qDebug() << "WidgetBridge::launchGanttEditor: projectId=" << projectId
@@ -504,7 +582,6 @@ void WidgetBridge::launchGanttEditor(int projectId, bool isReadOnly)
     << "--project-id=" + QString::number(projectId);
     if (isReadOnly) arguments << "--read-only";
 
-    // Передаём токен через временный файл (gantt_editor удалит после чтения)
     if (!m_currentToken.isEmpty()) {
         QString tokenFile = QString("/tmp/gantt_token_master_%1_%2.txt")
         .arg(projectId)

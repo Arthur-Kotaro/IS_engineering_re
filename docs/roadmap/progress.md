@@ -26,6 +26,7 @@
 | 2026-11-24 | Спираль 7, сессия 2: Баг 8, 8b, единый паттерн ЛГ (WS snapshot), ЛГ-зависимости, индикатор `local_graph_state`, прогноз vs целевой. Правки Баг 2, 4, 6, 3d. | 7 | 1 |
 | 2026-11-26 | Спираль 7, сессия 2 (продолжение): refresh токена через IPC (`TokenRefreshServer` ↔ `TokenRefreshClient`). Собрано, не проверено в рантайме. | 7 | 1 |
 | 2026-11-27 | Спираль 7: обновление документации. Порция B (кнопка «Завершить») — правка дана. Баг 1 — нужен лог. | 7 | 1 |
+| 2026-11-30 | Спираль 7: WS snapshot `date_history`, Activity (30 мин), Порция B (кнопка «Завершить»). PJP_SERVICE удалён (переименование). | 7 | 1 |
 
 ## Детали спиралей
 
@@ -51,10 +52,14 @@
 - `GanttApiClient::setUserId` + X-User-ID только в BUS-методах (фикс 401).
 - `local_graph_state`: чтение из BUS (не всегда 2), кэш в MG, индикатор только при `=== 2`.
 - Прогноз vs целевой: убрано приравнивание forecast к target при `Completed` (в `setTaskStatus`, `updateTask`, `addTaskWithId`, `updateTaskDates`); `_compute_forecast` не ставит `status = 1` автоматически.
+
 - **Баг 5** (создание групп не перерисовывает) — `ProjectController::createGroupsWithPosition` → `reloadMastergraph()` (в коде есть).
 
 **Собрано, не проверено в рантайме (сессия 2, продолжение):**
 - **Баг 7** (refresh токена через IPC): `TokenRefreshServer` (production_client) + `TokenRefreshClient` (gantt_editor) + `ApiClient` очередь + `AuthService::handleTokenExpired` + `WebSocketClient` refresh. `[TokenRefreshServer] listening on engineering_re_token_refresh` — поднялся. Требуется проверка Сценария 1 (production_client refresh после 15 мин) и Сценария 2 (gantt_editor IPC refresh + переподключение WS).
+- **WS snapshot (МГ): `date_history`** — серые полосы переносов **не исчезают** (проверено).
+- **ActivityCoordinator / ActivityClient (сценарий 2):** 30 мин неактивности → `AuthWindow`. Heartbeat только при активности (eventFilter). **Проверено** (heartbeat по клику, не бесконечно).
+- **Порция B:** кнопка «Завершить» в ЛГ — **работает** (проверено). Окно подтверждения — **TODO.**
 
 **Правка дана, не применена/не проверена:**
 - **Порция B** (кнопка «Завершить» в ЛГ): BUS endpoint `POST /{lg_id}/complete` + `LgCompleteRequest` + `LocalGraphController::completeLocalGraph` + `CompleteLocalGraphDialog.qml` + `qml.qrc` + `GanttEditorWindow.qml` + `AppToolBar.qml` + `LocalGraphController.h` (с `canCompleteLocalGraph`).
@@ -65,6 +70,9 @@
 **Открыто (требует лог/диагностику):**
 - **Баг 1** (после вехи GridArea пустеет): гипотеза — `getEarliestDate`/`getLatestDate` могут вернуть `today` (если `milestones` пуст в JSON или `hasAny = false`). Нужен лог `[GridArea] ... displayStart/End/totalRows` после вехи + `fromJson OK, milestones: N`.
 - **Баг 3** (GridArea ↔ CalendarHeader рассинхрон в МГ): решается в TimelineController.
+- Окно подтверждения «Завершить задачу» в ЛГ (UI/UX) — TODO.
+- gantt_editor окна не закрываются при timeout main (сценарий 2) — TODO.
+- PJP_SERVICE — удалён, будет переименован. Реализация — позже.
 
 **Не начинали / отложено:**
 - Outbox (полный), N+1, `aiohttp`, `create_project` транзакция, `mg_creation_worker`, события → Notification, `event_log`, SSL VerifyNone, рефакторинг (Шаг 7), CMAKE 20, QML из qrc, чистка qrc, Threads, `GlobalSettings.fontSize`, `DataManager::m_cache`, мёртвый код, Н4–Н6, `localhost:8080`, `TopBar`, `MainWindow`, `NotificationsWindow`, `WidgetLoader`, диалоги (индикатор), `qmlRegisterType`, TimelineController, Zoom Month, Целевой период, Wizard, Согласование, 3d (4 состояния `local_graph_state`), автосоздание ЛГ при `init_local_graph` (архитектурное).

@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QQuickItem>
 #include <QString>
+#include <functional>
 
 class QNetworkAccessManager;
 class QNetworkReply;
@@ -23,6 +24,18 @@ class WidgetBridge : public QObject
 
     DataManager *dataManager() const { return m_dataManager; }
     JsonUiRenderer *renderer() const { return m_renderer; }
+
+    // Callback для refresh токена. Устанавливается из AppCore.
+    // Возвращает true, если refresh запрошен (запрос будет повторён
+    // после tokenRefreshed / setAccessToken).
+    using TokenExpiredHandler = std::function<bool()>;
+    void setOnTokenExpired(TokenExpiredHandler handler) { m_onTokenExpired = std::move(handler); }
+
+    // Вызывается из AppCore при успешном refresh — повторяет очередь.
+    void onTokenRefreshed(const QString& newAccessToken);
+
+    // Вызывается из AppCore при неудачном refresh — очищает очередь.
+    void onTokenRefreshFailed();
 
   public slots:
     void setDataManager(DataManager *dataManager);
@@ -58,10 +71,7 @@ class WidgetBridge : public QObject
                                        const QJsonObject &data);
 
     Q_INVOKABLE void openGanttEditor(int projectId, bool isReadOnly);
-
-    // Запуск gantt_editor как отдельного процесса
     Q_INVOKABLE void launchGanttEditor(int projectId, bool isReadOnly);
-
     Q_INVOKABLE void loadProjectList(const QString &callbackId);
 
   signals:
@@ -77,17 +87,31 @@ class WidgetBridge : public QObject
     void onNetworkReplyFinished(QNetworkReply *reply);
 
   private:
+    struct PendingRequest {
+        QString url;
+        QString method;
+        QByteArray body;
+        QString callbackId;
+        bool isWorkflow = false;
+    };
+
     QJsonObject normalizeArrayValues(const QJsonObject &body);
     int extractUserIdFromToken() const;
+
+    void executeRequest(const PendingRequest &req);
+    void enqueueAfterRefresh(const PendingRequest &req);
 
     QNetworkAccessManager *m_networkManager = nullptr;
     DataManager *m_dataManager = nullptr;
     JsonUiRenderer *m_renderer = nullptr;
     QJsonObject m_currentInterface;
-    QMap<QNetworkReply *, QString> m_pendingRequests;
-    QMap<QNetworkReply *, bool> m_workflowRequests;
+    QMap<QNetworkReply *, PendingRequest> m_pendingRequests;
     QString m_currentToken;
     QString m_currentSessionId;
+
+    TokenExpiredHandler m_onTokenExpired;
+    bool m_refreshing = false;
+    QList<PendingRequest> m_pendingAfterRefresh;
 };
 
 #endif // WIDGETBRIDGE_H

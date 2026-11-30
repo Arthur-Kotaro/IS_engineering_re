@@ -42,8 +42,32 @@ void AppCore::init()
     // IPC-сервер для refresh токена (дочерние процессы: gantt_editor)
     m_tokenRefreshServer = new TokenRefreshServer(this);
     m_tokenRefreshServer->setAuthService(s_authService.get());
-    m_tokenRefreshServer->setCurrentRefreshToken(s_authService->currentSession().refreshToken);
     m_tokenRefreshServer->listen();
+
+    // После успешного логина — обновить refresh-токен в IPC-сервере
+    QObject::connect(s_authService.get(), &UsersService::AuthService::loginCompleted,
+                     [this](const UsersService::AuthResult& result) {
+                         if (result.success) {
+                             m_tokenRefreshServer->setCurrentRefreshToken(result.session.refreshToken);
+                             if (s_tokenManager) {
+                                 s_tokenManager->setTokens(result.session.accessToken,
+                                                           result.session.refreshToken);
+                             }
+                             qDebug() << "[AppCore] login: currentRefreshToken set, length ="
+                             << result.session.refreshToken.length();
+                         }
+                     });
+
+    // После refresh — обновить currentRefreshToken и TokenManager
+    QObject::connect(s_authService.get(), &UsersService::AuthService::tokenRefreshed,
+                     [this](const QString& newAccess, const QString& newRefresh) {
+                         m_tokenRefreshServer->setCurrentRefreshToken(newRefresh);
+                         if (s_tokenManager) {
+                             s_tokenManager->setTokens(newAccess, newRefresh);
+                         }
+                         qDebug() << "[AppCore] token refreshed: access.length ="
+                         << newAccess.length() << " refresh.length =" << newRefresh.length();
+                     });
 
     QObject::connect(s_authService.get(), &UsersService::AuthService::tokenRefreshed,
                      m_tokenRefreshServer, &TokenRefreshServer::onTokenRefreshed);

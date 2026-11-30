@@ -280,4 +280,9 @@ void AuthService::updateSessionFromTokens()
     m_currentSession.profile.isSuperAdmin = payload["is_super_admin"].toBool();
 }
 
+bool AuthService::requestRefresh()
+{
+    return handleTokenExpired();
+}
+
 } // namespace UsersService

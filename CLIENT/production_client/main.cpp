@@ -5,6 +5,8 @@
 #include "src/qml_bridge/NotificationBridge.h"
 #include "src/qml_bridge/WidgetBridge.h"
 #include "src/renderer/JsonUiRenderer.h"
+#include "ActivityCoordinator.h"
+#include "userserviceclient/AuthService.h"
 
 #include <QDebug>
 #include <QDir>
@@ -21,7 +23,6 @@ int main(int argc, char *argv[])
     app.setOrganizationName("Engineering");
     app.setApplicationName("EngineeringRE");
 
-    // Отключаем KDE Breeze (конфликт с TextArea)
     QQuickStyle::setStyle("Basic");
 
     ConfigManager *config = ConfigManager::instance();
@@ -47,6 +48,22 @@ int main(int argc, char *argv[])
     widgetBridge.setDataManager(core.dataManager());
     widgetBridge.setRenderer(core.renderer());
 
+    // Связка WidgetBridge ↔ refresh (через AuthService)
+    widgetBridge.setOnTokenExpired([authService]() {
+        return authService->requestRefresh();
+    });
+    QObject::connect(authService.get(), &UsersService::AuthService::tokenRefreshed,
+                     &widgetBridge, &WidgetBridge::onTokenRefreshed);
+    QObject::connect(authService.get(), &UsersService::AuthService::sessionExpired,
+                     &widgetBridge, &WidgetBridge::onTokenRefreshFailed);
+
+    // ActivityCoordinator: сценарий 2 (30 мин неактивности)
+    auto* activityCoordinator = new ActivityCoordinator(&app);
+    activityCoordinator->setTimeoutMinutes(30);
+    if (!activityCoordinator->listen()) {
+        qWarning() << "[main] ActivityCoordinator: listen failed (возможно, уже запущен)";
+    }
+
     qmlRegisterType(QUrl("qrc:/ProductionClient/qml/widgets/SearchableListSingle.qml"),
                     "BaseWidgets", 1, 0, "SearchableListSingle");
     qmlRegisterType(QUrl("qrc:/ProductionClient/qml/widgets/SearchableListMulti.qml"),
@@ -62,8 +79,20 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("mainWindowBridge", &mainWindowBridge);
     engine.rootContext()->setContextProperty("notificationBridge", &notificationBridge);
     engine.rootContext()->setContextProperty("widgetBridge", &widgetBridge);
+    engine.rootContext()->setContextProperty("activityCoordinator", activityCoordinator);
     engine.rootContext()->setContextProperty("renderer", core.renderer());
     engine.rootContext()->setContextProperty("configManager", config);
+
+    // При timeout — logout + AuthWindow (сигнал в QML)
+    QObject::connect(activityCoordinator, &ActivityCoordinator::sessionTimeout,
+                     &app, [&app, authService, &engine]() {
+        qWarning() << "[main] session timeout (30 min inactivity) — logout";
+        authService->logout();
+        // QML: main.qml слушает activityCoordinator.sessionTimeout? Нет — сигнал C++.
+        // Проще: emit сигнал в root context — main.qml через Connections на activityCoordinator.
+        // QML: Connections { target: activityCoordinator; function onSessionTimeout() { ... } }
+        // (сигнал уже проброшен как context property)
+    });
 
     QString qmlPath = QCoreApplication::applicationDirPath() + "/qml/main.qml";
     if (!QFile::exists(qmlPath))

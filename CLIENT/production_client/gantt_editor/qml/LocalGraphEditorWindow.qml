@@ -46,6 +46,7 @@ ApplicationWindow
     property alias taskContextMenu: taskContextMenu
     property alias taskDetailsDialog: taskDetailsDialog
     property alias cascadeUpdateDialog: cascadeUpdateDialog
+    property alias completeLocalGraphDialog: completeLocalGraphDialog
 
     Component.onCompleted: {
         console.log("[LGWindow] onCompleted:",
@@ -191,6 +192,7 @@ ApplicationWindow
     ExportDialog { id: exportDialog }
     TaskDetailsDialog { id: taskDetailsDialog }
     CascadeUpdateDialog { id: cascadeUpdateDialog }
+    CompleteLocalGraphDialog { id: completeLocalGraphDialog }
 
     Rectangle {
         id: toast

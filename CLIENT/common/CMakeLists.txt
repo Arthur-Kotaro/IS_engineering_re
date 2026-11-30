@@ -15,6 +15,7 @@ set(HEADERS
     include/userserviceclient/TokenManager.h
     include/userserviceclient/UserDataModels.h
     include/userserviceclient/UsersServiceClient_global.h
+    include/ActivityCoordinator.h
 )
 
 # Создаём статическую библиотеку
@@ -26,6 +27,7 @@ target_sources(UsersServiceClient PRIVATE
     src/AuthService.cpp
     src/TokenManager.cpp
     src/UserDataModels.cpp
+    src/ActivityCoordinator.cpp
 )
 
 target_include_directories(UsersServiceClient

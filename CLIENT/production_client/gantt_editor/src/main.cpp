@@ -27,6 +27,7 @@
 #include "SettingsManager.h"
 #include "ExportManager.h"
 #include "HistoryEntry.h"
+#include "ActivityClient.h"
 
 static int decode_user_id(const QString& token)
 {
@@ -116,6 +117,8 @@ int main(int argc, char *argv[])
     qmlRegisterType<HistoryEntry>("GanttEditor", 1, 0, "HistoryEntry");
 
     ProjectController controller;
+    ActivityClient activityClient;
+    activityClient.start();
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("projectController", &controller);
     engine.rootContext()->setContextProperty("argMode", mode);

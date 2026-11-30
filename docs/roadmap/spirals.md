@@ -34,6 +34,12 @@
   - [x] **Прогноз vs целевой**: убрано приравнивание forecast к target при `Completed`; `_compute_forecast` не ставит `status = 1` автоматически.
   - [x] **Баг 5** (создание групп не перерисовывает) — `reloadMastergraph()` в `createGroupsWithPosition` (в коде).
   - [x] **Баг 7 (refresh IPC)**: `TokenRefreshServer` + `TokenRefreshClient` + `ApiClient` очередь + `AuthService::handleTokenExpired` + `WebSocketClient` refresh. **Собрано, не проверено в рантайме** (ПК не актуален, БД не актуальны).
+    - [x] **WS snapshot: `date_history`** — серые полосы не исчезают.
+  - [x] **ActivityCoordinator / ActivityClient (сценарий 2)** — 30 мин → AuthWindow. Heartbeat только при активности.
+  - [x] **Порция B: кнопка «Завершить» в ЛГ** — работает. Окно подтверждения — TODO.
+  - [ ] Окно подтверждения «Завершить задачу» в ЛГ (UI/UX).
+  - [ ] gantt_editor окна не закрываются при timeout main.
+  
   - [ ] **Проверка Баг 7**: Сценарий 1 (production_client refresh после 15 мин), Сценарий 2 (gantt_editor IPC refresh + переподключение WS). На чистой среде.
   - [ ] **Порция B**: кнопка «Завершить» в ЛГ (BUS endpoint `POST /{lg_id}/complete` + клиент + диалог + MG). **Правка дана, не применена/не проверена.**
   - [ ] **Баг 2**: масштаб не пересчитывает вехи. **Правка дана** (`MilestoneBar.qml` + `CalendarHeader.qml`), не проверено.
@@ -65,6 +71,8 @@
 - Композиция `direct OR subordinate OR delegated`.
 - Роль X («Директор по менеджменту проектов»).
 - `upp_head`.
+## Примечания
+- **PJP_SERVICE** — удалён (2026-11-30). Будет переименован и реализован позже.
 
 ## Требования к разработке
 1. **C/C++ строго в стиле Allman.**

@@ -70,6 +70,7 @@ Dialog
             {
                 text: "Завершить"
                 onClicked: {
+                    console.log("[CompleteLocalGraphDialog] button clicked")
                     root.reason = reasonField.text
                     root.accept()
                 }
@@ -78,9 +79,12 @@ Dialog
     }
 
     onAccepted: {
+        console.log("[CompleteLocalGraphDialog] onAccepted, reason=", root.reason,
+                    "controller=", projectController,
+                    "lgController=", projectController ? projectController.localGraphController : null)
         if (projectController && projectController.localGraphController)
             projectController.localGraphController.completeLocalGraph(root.reason)
-        root.close()
+            root.close()
     }
 
     onRejected: root.close()
