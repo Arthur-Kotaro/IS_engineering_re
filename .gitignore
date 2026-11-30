@@ -166,3 +166,4 @@ venv/
 .clineignore
 .clinerules/
 memory-bank/
+.qmlls.ini
