@@ -92,6 +92,7 @@ class CreateDependencyRequest(BaseModel):
 async def _build_detail_response(db, mg, tasks, deps, groups) -> dict:
     repo = MastergraphRepository(db)
     date_history = await repo.get_date_history(mg.mg_id)
+    milestone_history = await repo.get_milestone_history(mg.mg_id)
 
     enriched_tasks = []
     for t in tasks:
@@ -134,7 +135,8 @@ async def _build_detail_response(db, mg, tasks, deps, groups) -> dict:
              "abbreviation": m.abbreviation, "full_name": m.full_name,
              "tooltip": m.tooltip, "week_offset": m.week_offset,
              "planned_date": m.planned_date, "actual_date": m.actual_date,
-             "status": m.status, "sort_order": m.sort_order, "version": m.version}
+             "status": m.status, "sort_order": m.sort_order, "version": m.version,
+             "reschedule_history": milestone_history.get(str(m.milestone_id), [])}
             for m in milestones
         ],
         "groups": groups,

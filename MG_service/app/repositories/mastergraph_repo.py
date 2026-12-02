@@ -200,3 +200,30 @@ class MastergraphRepository:
         await self.db.commit()
         await self.db.refresh(mg)
         return mg
+
+    async def get_milestone_history(self, mg_id: UUID) -> dict:
+        """История переносов вех: {milestone_id: [{old_planned, new_planned, reason, created_at, actor_id}]}."""
+        from app.models.mg_event import MgEvent
+        result = await self.db.execute(
+            select(MgEvent)
+            .where(
+                MgEvent.mg_id == mg_id,
+                MgEvent.entity_type == "milestone",
+                MgEvent.event_type == "reschedule",
+            )
+            .order_by(MgEvent.created_at.asc())
+        )
+        events = result.scalars().all()
+        history = {}
+        for e in events:
+            mid = str(e.entity_id)
+            old = e.old_value or {}
+            new = e.new_value or {}
+            history.setdefault(mid, []).append({
+                "old_planned": old.get("planned_date"),
+                "new_planned": new.get("planned_date"),
+                "reason": e.reason,
+                "created_at": e.created_at.isoformat() if e.created_at else None,
+                "actor_id": e.actor_id,
+            })
+        return history

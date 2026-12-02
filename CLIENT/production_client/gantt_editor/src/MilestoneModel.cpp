@@ -89,7 +89,8 @@ void MilestoneModel::addMilestoneFull(const QString& id,
                                       const QDate& plannedDate,
                                       const QDate& actualDate,
                                       int status,
-                                      int sortOrder)
+                                      int sortOrder,
+                                      const QVariantList& rescheduleHistory)
 {
     beginInsertRows(QModelIndex(), m_milestones.size(), m_milestones.size());
     Milestone ms;
@@ -102,6 +103,14 @@ void MilestoneModel::addMilestoneFull(const QString& id,
     ms.actualDate = actualDate;
     ms.status = static_cast<GanttDefines::MilestoneStatus>(status);
     ms.sortOrder = sortOrder;
+
+    // История переносов: [{old_planned, new_planned, ...}]
+    for (const QVariant& h : rescheduleHistory) {
+        QVariantMap hm = h.toMap();
+        QDate oldPlanned = QDate::fromString(hm.value("old_planned").toString(), Qt::ISODate);
+        if (oldPlanned.isValid()) ms.rescheduleHistory.append(oldPlanned);
+    }
+
     m_milestones.append(ms);
     endInsertRows();
     emit milestonesChanged();

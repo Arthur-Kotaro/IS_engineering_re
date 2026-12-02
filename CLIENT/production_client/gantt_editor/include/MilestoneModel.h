@@ -39,7 +39,8 @@ public:
                                       const QDate& plannedDate,
                                       const QDate& actualDate,
                                       int status,
-                                      int sortOrder);
+                                      int sortOrder,
+                                      const QVariantList& rescheduleHistory = QVariantList());
     Q_INVOKABLE void removeMilestone(const QString& milestoneId);
     Q_INVOKABLE void setMilestoneCompleted(const QString& milestoneId);
     Q_INVOKABLE void rescheduleMilestone(const QString& milestoneId, const QDate& newDate);

@@ -71,11 +71,10 @@ async def ws_mastergraph(ws: WebSocket, mg_id: str, last_version: int = Query(0)
             )
             tasks = tasks_result.scalars().all()
 
-            # История переносов (по всем задачам МГ) — тот же источник, что REST
             repo = MastergraphRepository(session)
             date_history = await repo.get_date_history(mg.mg_id)
+            milestone_history = await repo.get_milestone_history(mg.mg_id)
 
-            # Подтягиваем ФИО ответственных
             enriched_tasks = []
             for t in tasks:
                 resp_name = None
@@ -136,7 +135,8 @@ async def ws_mastergraph(ws: WebSocket, mg_id: str, last_version: int = Query(0)
                      "full_name": m.full_name, "tooltip": m.tooltip, "week_offset": m.week_offset,
                      "planned_date": m.planned_date.isoformat() if m.planned_date else None,
                      "actual_date": m.actual_date.isoformat() if m.actual_date else None,
-                     "status": m.status, "sort_order": m.sort_order, "version": m.version}
+                     "status": m.status, "sort_order": m.sort_order, "version": m.version,
+                     "reschedule_history": milestone_history.get(str(m.milestone_id), [])}
                     for m in milestones
                 ],
                 "groups": groups,

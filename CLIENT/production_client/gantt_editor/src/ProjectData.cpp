@@ -189,10 +189,9 @@ bool ProjectData::fromJson(const QVariantMap& json)
             int status = m.value("status").toInt();
             int sortOrder = m.value("sort_order").toInt();
 
-            m_milestoneModel->addMilestoneFull(
-                m.value("milestone_id").toString(),
-                abbrev, fullName, tooltip, weekOffset,
-                planned, actual, status, sortOrder);
+            QVariantList rescheduleHistory = m.value("reschedule_history").toList();
+            m_milestoneModel->addMilestoneFull(m.value("milestone_id").toString(),
+                                               abbrev, fullName, tooltip, weekOffset, planned, actual, status, sortOrder, rescheduleHistory);
         }
     }
 
