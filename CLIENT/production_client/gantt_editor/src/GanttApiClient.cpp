@@ -1,16 +1,13 @@
 #include "GanttApiClient.h"
-#include <QNetworkRequest>
+
+#include <QDebug>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QJsonArray>
+#include <QNetworkRequest>
 #include <QUrl>
-#include <QDebug>
 
-GanttApiClient::GanttApiClient(QObject *parent)
-    : QObject(parent)
-    , m_manager(new QNetworkAccessManager(this))
-{
-}
+GanttApiClient::GanttApiClient(QObject* parent) : QObject(parent), m_manager(new QNetworkAccessManager(this)) {}
 
 void GanttApiClient::setBaseUrl(const QString& url)
 {
@@ -29,7 +26,8 @@ void GanttApiClient::setUserId(int userId)
 
 void GanttApiClient::applyUserIdHeader(QNetworkRequest& request) const
 {
-    if (m_userId > 0) {
+    if (m_userId > 0)
+    {
         request.setRawHeader("X-User-ID", QByteArray::number(m_userId));
     }
 }
@@ -38,7 +36,8 @@ void GanttApiClient::applyUserIdHeader(QNetworkRequest& request) const
 
 void GanttApiClient::loadMastergraph(const QString& mgId)
 {
-    if (m_baseUrl.isEmpty() || mgId.isEmpty()) {
+    if (m_baseUrl.isEmpty() || mgId.isEmpty())
+    {
         emit errorOccurred("Base URL or MG ID is empty");
         return;
     }
@@ -50,25 +49,32 @@ void GanttApiClient::loadMastergraph(const QString& mgId)
         request.setRawHeader("Authorization", QString("Bearer %1").arg(m_token).toUtf8());
 
     QNetworkReply* reply = m_manager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(reply->errorString());
-            return;
-        }
-        QByteArray data = reply->readAll();
-        QJsonDocument doc = QJsonDocument::fromJson(data);
-        if (doc.isNull() || !doc.isObject()) {
-            emit errorOccurred("Invalid JSON response");
-            return;
-        }
-        emit mastergraphLoaded(doc.object().toVariantMap());
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, reply]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(reply->errorString());
+                    return;
+                }
+                QByteArray data = reply->readAll();
+                QJsonDocument doc = QJsonDocument::fromJson(data);
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON response");
+                    return;
+                }
+                emit mastergraphLoaded(doc.object().toVariantMap());
+            });
 }
 
 void GanttApiClient::checkAccess(const QString& mgId)
 {
-    if (m_baseUrl.isEmpty() || mgId.isEmpty()) {
+    if (m_baseUrl.isEmpty() || mgId.isEmpty())
+    {
         emit errorOccurred("Base URL or MG ID is empty");
         return;
     }
@@ -80,52 +86,71 @@ void GanttApiClient::checkAccess(const QString& mgId)
         request.setRawHeader("Authorization", QString("Bearer %1").arg(m_token).toUtf8());
 
     QNetworkReply* reply = m_manager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(reply->errorString());
-            return;
-        }
-        QByteArray data = reply->readAll();
-        QJsonDocument doc = QJsonDocument::fromJson(data);
-        if (doc.isNull() || !doc.isObject()) {
-            emit errorOccurred("Invalid JSON response");
-            return;
-        }
-        QVariantMap obj = doc.object().toVariantMap();
-        emit accessLoaded(
-            obj.value("can_edit").toBool(),
-            obj.value("can_view").toBool(),
-            obj.value("reason").toString()
-        );
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, reply]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(reply->errorString());
+                    return;
+                }
+                QByteArray data = reply->readAll();
+                QJsonDocument doc = QJsonDocument::fromJson(data);
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON response");
+                    return;
+                }
+                QVariantMap obj = doc.object().toVariantMap();
+                emit accessLoaded(obj.value("can_edit").toBool(), obj.value("can_view").toBool(), obj.value("reason").toString());
+            });
 }
 
 void GanttApiClient::loadHolidays()
 {
-    if (m_baseUrl.isEmpty()) { emit errorOccurred("Base URL is empty"); return; }
+    if (m_baseUrl.isEmpty())
+    {
+        emit errorOccurred("Base URL is empty");
+        return;
+    }
     QUrl url(QString("%1/api/v1/holidays").arg(m_baseUrl));
     QNetworkRequest request(url);
     if (!m_token.isEmpty())
         request.setRawHeader("Authorization", QString("Bearer %1").arg(m_token).toUtf8());
     QNetworkReply* reply = m_manager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(reply->errorString());
-            return;
-        }
-        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-        if (doc.isNull() || !doc.isObject()) { emit errorOccurred("Invalid JSON (holidays)"); return; }
-        emit holidaysLoaded(doc.object().value("holidays").toArray().toVariantList());
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, reply]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(reply->errorString());
+                    return;
+                }
+                QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON (holidays)");
+                    return;
+                }
+                emit holidaysLoaded(doc.object().value("holidays").toArray().toVariantList());
+            });
 }
 
 // ---------------- BUS Service (X-User-ID) ----------------
 
 void GanttApiClient::createLocalGraph(const QString& taskId, const QString& busUrl, const QVariantMap& payload)
 {
-    if (busUrl.isEmpty()) { emit errorOccurred("BUS URL is empty"); return; }
+    if (busUrl.isEmpty())
+    {
+        emit errorOccurred("BUS URL is empty");
+        return;
+    }
 
     QUrl url(QString("%1/internal/local-graphs/init").arg(busUrl));
     QNetworkRequest request(url);
@@ -134,21 +159,34 @@ void GanttApiClient::createLocalGraph(const QString& taskId, const QString& busU
 
     QJsonDocument doc = QJsonDocument::fromVariant(payload);
     QNetworkReply* reply = m_manager->post(request, doc.toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, this, [this, taskId, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(QString("createLocalGraph (%1): %2").arg(taskId, reply->errorString()));
-            return;
-        }
-        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-        if (doc.isNull() || !doc.isObject()) { emit errorOccurred("Invalid JSON (createLocalGraph)"); return; }
-        emit localGraphCreated(doc.object().toVariantMap());
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, taskId, reply]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(QString("createLocalGraph (%1): %2").arg(taskId, reply->errorString()));
+                    return;
+                }
+                QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON (createLocalGraph)");
+                    return;
+                }
+                emit localGraphCreated(doc.object().toVariantMap());
+            });
 }
 
 void GanttApiClient::recalcForecast(const QString& taskId, const QString& busUrl, const QVariantMap& payload)
 {
-    if (busUrl.isEmpty()) { emit errorOccurred("BUS URL is empty"); return; }
+    if (busUrl.isEmpty())
+    {
+        emit errorOccurred("BUS URL is empty");
+        return;
+    }
 
     QUrl url(QString("%1/internal/local-graphs/forecast-recalc").arg(busUrl));
     QNetworkRequest request(url);
@@ -157,21 +195,31 @@ void GanttApiClient::recalcForecast(const QString& taskId, const QString& busUrl
 
     QJsonDocument doc = QJsonDocument::fromVariant(payload);
     QNetworkReply* reply = m_manager->post(request, doc.toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, this, [this, taskId, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(QString("recalcForecast (%1): %2").arg(taskId, reply->errorString()));
-            return;
-        }
-        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-        if (doc.isNull() || !doc.isObject()) { emit errorOccurred("Invalid JSON (recalcForecast)"); return; }
-        emit forecastRecalculated(doc.object().toVariantMap());
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, taskId, reply]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(QString("recalcForecast (%1): %2").arg(taskId, reply->errorString()));
+                    return;
+                }
+                QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON (recalcForecast)");
+                    return;
+                }
+                emit forecastRecalculated(doc.object().toVariantMap());
+            });
 }
 
 void GanttApiClient::loadLocalGraph(const QString& taskId, const QString& busUrl)
 {
-    if (busUrl.isEmpty() || taskId.isEmpty()) {
+    if (busUrl.isEmpty() || taskId.isEmpty())
+    {
         emit errorOccurred("BUS URL or Task ID is empty");
         return;
     }
@@ -182,47 +230,62 @@ void GanttApiClient::loadLocalGraph(const QString& taskId, const QString& busUrl
     applyUserIdHeader(request);
 
     QNetworkReply* reply = m_manager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, busUrl]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(QString("loadLocalGraph by-task (%1): %2").arg(reply->errorString(), reply->readAll()));
-            return;
-        }
-        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-        if (doc.isNull() || !doc.isObject()) {
-            emit errorOccurred("Invalid JSON (loadLocalGraph)");
-            return;
-        }
-
-        QVariantMap lgData = doc.object().toVariantMap();
-        QString lgId = lgData.value("lg_id").toString();
-
-        QUrl tasksUrl(QString("%1/internal/local-graphs/%2/tasks").arg(busUrl, lgId));
-        QNetworkRequest tasksRequest(tasksUrl);
-        applyUserIdHeader(tasksRequest);
-        QNetworkReply* tasksReply = m_manager->get(tasksRequest);
-
-        connect(tasksReply, &QNetworkReply::finished, this, [this, tasksReply, lgData]() {
-            tasksReply->deleteLater();
-            QVariantList tasks;
-            if (tasksReply->error() == QNetworkReply::NoError) {
-                QJsonDocument tasksDoc = QJsonDocument::fromJson(tasksReply->readAll());
-                if (tasksDoc.isObject()) {
-                    tasks = tasksDoc.object().value("tasks").toArray().toVariantList();
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, reply, busUrl]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(QString("loadLocalGraph by-task (%1): %2").arg(reply->errorString(), reply->readAll()));
+                    return;
                 }
-            } else {
-                emit errorOccurred(QString("loadLocalGraph tasks: %1").arg(tasksReply->errorString()));
-            }
-            emit localGraphLoaded(lgData, tasks);
-        });
-    });
+                QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON (loadLocalGraph)");
+                    return;
+                }
+
+                QVariantMap lgData = doc.object().toVariantMap();
+                QString lgId = lgData.value("lg_id").toString();
+
+                QUrl tasksUrl(QString("%1/internal/local-graphs/%2/tasks").arg(busUrl, lgId));
+                QNetworkRequest tasksRequest(tasksUrl);
+                applyUserIdHeader(tasksRequest);
+                QNetworkReply* tasksReply = m_manager->get(tasksRequest);
+
+                connect(tasksReply,
+                        &QNetworkReply::finished,
+                        this,
+                        [this, tasksReply, lgData]()
+                        {
+                            tasksReply->deleteLater();
+                            QVariantList tasks;
+                            if (tasksReply->error() == QNetworkReply::NoError)
+                            {
+                                QJsonDocument tasksDoc = QJsonDocument::fromJson(tasksReply->readAll());
+                                if (tasksDoc.isObject())
+                                {
+                                    tasks = tasksDoc.object().value("tasks").toArray().toVariantList();
+                                }
+                            }
+                            else
+                            {
+                                emit errorOccurred(QString("loadLocalGraph tasks: %1").arg(tasksReply->errorString()));
+                            }
+                            emit localGraphLoaded(lgData, tasks);
+                        });
+            });
 }
 
 // ---------------- BUS: ЛГ-зависимости ----------------
 
 void GanttApiClient::loadLgDependencies(const QString& lgId, const QString& busUrl)
 {
-    if (busUrl.isEmpty() || lgId.isEmpty()) {
+    if (busUrl.isEmpty() || lgId.isEmpty())
+    {
         emit errorOccurred("BUS URL or lgId is empty");
         return;
     }
@@ -230,25 +293,31 @@ void GanttApiClient::loadLgDependencies(const QString& lgId, const QString& busU
     QNetworkRequest request(url);
     applyUserIdHeader(request);
     QNetworkReply* reply = m_manager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(QString("loadLgDependencies: %1").arg(reply->errorString()));
-            return;
-        }
-        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-        if (doc.isNull() || !doc.isObject()) {
-            emit errorOccurred("Invalid JSON (loadLgDependencies)");
-            return;
-        }
-        emit lgDependenciesLoaded(doc.object().value("dependencies").toArray().toVariantList());
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, reply]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(QString("loadLgDependencies: %1").arg(reply->errorString()));
+                    return;
+                }
+                QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON (loadLgDependencies)");
+                    return;
+                }
+                emit lgDependenciesLoaded(doc.object().value("dependencies").toArray().toVariantList());
+            });
 }
 
-void GanttApiClient::createLgDependency(const QString& lgId, const QString& busUrl,
-                                         const QString& predecessorId, const QString& successorId)
+void GanttApiClient::createLgDependency(const QString& lgId, const QString& busUrl, const QString& predecessorId, const QString& successorId)
 {
-    if (busUrl.isEmpty() || lgId.isEmpty()) {
+    if (busUrl.isEmpty() || lgId.isEmpty())
+    {
         emit errorOccurred("BUS URL or lgId is empty");
         return;
     }
@@ -263,29 +332,34 @@ void GanttApiClient::createLgDependency(const QString& lgId, const QString& busU
     payload["dep_type"] = "finish_to_start";
 
     QNetworkReply* reply = m_manager->post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        QByteArray body = reply->readAll();
-        qDebug() << "[GanttApiClient] createLgDependency FINISHED status=" << status
-                 << "error=" << reply->error() << "body=" << body;
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(QString("createLgDependency: %1 (HTTP %2, body=%3)")
-                               .arg(reply->errorString()).arg(status).arg(QString(body)));
-            return;
-        }
-        QJsonDocument doc = QJsonDocument::fromJson(body);
-        if (doc.isNull() || !doc.isObject()) {
-            emit errorOccurred("Invalid JSON (createLgDependency)");
-            return;
-        }
-        emit lgDependencyCreated(doc.object().toVariantMap());
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, reply]()
+            {
+                reply->deleteLater();
+                int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+                QByteArray body = reply->readAll();
+                qDebug() << "[GanttApiClient] createLgDependency FINISHED status=" << status << "error=" << reply->error() << "body=" << body;
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(QString("createLgDependency: %1 (HTTP %2, body=%3)").arg(reply->errorString()).arg(status).arg(QString(body)));
+                    return;
+                }
+                QJsonDocument doc = QJsonDocument::fromJson(body);
+                if (doc.isNull() || !doc.isObject())
+                {
+                    emit errorOccurred("Invalid JSON (createLgDependency)");
+                    return;
+                }
+                emit lgDependencyCreated(doc.object().toVariantMap());
+            });
 }
 
 void GanttApiClient::deleteLgDependency(const QString& lgId, const QString& busUrl, const QString& depId)
 {
-    if (busUrl.isEmpty() || lgId.isEmpty()) {
+    if (busUrl.isEmpty() || lgId.isEmpty())
+    {
         emit errorOccurred("BUS URL or lgId is empty");
         return;
     }
@@ -293,12 +367,17 @@ void GanttApiClient::deleteLgDependency(const QString& lgId, const QString& busU
     QNetworkRequest request(url);
     applyUserIdHeader(request);
     QNetworkReply* reply = m_manager->deleteResource(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, depId]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            emit errorOccurred(QString("deleteLgDependency: %1").arg(reply->errorString()));
-            return;
-        }
-        emit lgDependencyDeleted(depId);
-    });
+    connect(reply,
+            &QNetworkReply::finished,
+            this,
+            [this, reply, depId]()
+            {
+                reply->deleteLater();
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    emit errorOccurred(QString("deleteLgDependency: %1").arg(reply->errorString()));
+                    return;
+                }
+                emit lgDependencyDeleted(depId);
+            });
 }

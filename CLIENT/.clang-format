@@ -8,6 +8,10 @@ BreakBeforeBraces: Allman
 AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
-ColumnLimit: 100
+ColumnLimit: 160
 SortIncludes: true
 IncludeBlocks: Regroup
+AccessModifierOffset: -4
+PointerAlignment: Left
+BinPackArguments: false
+BinPackParameters: false

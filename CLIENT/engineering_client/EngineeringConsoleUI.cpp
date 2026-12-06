@@ -2,10 +2,7 @@
 
 #include <iostream>
 
-EngineeringConsoleUI::EngineeringConsoleUI(const QString &host, int port, QObject *parent)
-    : QObject(parent), m_host(host), m_port(port)
-{
-}
+EngineeringConsoleUI::EngineeringConsoleUI(const QString& host, int port, QObject* parent) : QObject(parent), m_host(host), m_port(port) {}
 
 EngineeringConsoleUI::~EngineeringConsoleUI() {}
 

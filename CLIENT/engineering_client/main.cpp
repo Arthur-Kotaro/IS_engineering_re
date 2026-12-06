@@ -14,29 +14,26 @@ class EngineeringConsoleUI : public QObject
 {
     Q_OBJECT
 
-  public:
-    EngineeringConsoleUI(const QString &host, int port, QObject *parent = nullptr)
-        : QObject(parent), m_host(host), m_port(port)
+public:
+    EngineeringConsoleUI(const QString& host, int port, QObject* parent = nullptr) : QObject(parent), m_host(host), m_port(port)
     {
         m_apiClient = std::make_shared<ApiClient>();
         m_apiClient->setServerUrl(m_host, m_port);
         m_authService = std::make_shared<AuthService>(m_apiClient);
 
-        connect(m_authService.get(), &AuthService::loginCompleted, this,
-                &EngineeringConsoleUI::onLoginCompleted);
-        connect(m_authService.get(), &AuthService::passwordExpiryInfo, this,
-                &EngineeringConsoleUI::onPasswordExpiryInfo);
+        connect(m_authService.get(), &AuthService::loginCompleted, this, &EngineeringConsoleUI::onLoginCompleted);
+        connect(m_authService.get(), &AuthService::passwordExpiryInfo, this, &EngineeringConsoleUI::onPasswordExpiryInfo);
     }
 
-  public slots:
+public slots:
     void run()
     {
         printBanner();
         showMainMenu();
     }
 
-  private slots:
-    void onLoginCompleted(const AuthResult &result)
+private slots:
+    void onLoginCompleted(const AuthResult& result)
     {
         if (result.success)
         {
@@ -54,7 +51,7 @@ class EngineeringConsoleUI : public QObject
         showMainMenu();
     }
 
-    void onPasswordExpiryInfo(int daysRemaining, bool isExpired, const QString &expiresAt)
+    void onPasswordExpiryInfo(int daysRemaining, bool isExpired, const QString& expiresAt)
     {
         std::cout << "\n📅 Password expiry info:\n";
         std::cout << "  Expires at: " << expiresAt.toStdString() << "\n";
@@ -63,7 +60,7 @@ class EngineeringConsoleUI : public QObject
         showMainMenu();
     }
 
-  private:
+private:
     void printBanner()
     {
         std::cout << "\n╔════════════════════════════════════════════════╗\n";
@@ -81,8 +78,7 @@ class EngineeringConsoleUI : public QObject
             std::cout << "\n════════════════════════════════════════════\n";
             if (m_currentSession.isValid)
             {
-                std::cout << "  ✅ Logged in as: " << m_currentSession.profile.email.toStdString()
-                          << "\n";
+                std::cout << "  ✅ Logged in as: " << m_currentSession.profile.email.toStdString() << "\n";
                 std::cout << "────────────────────────────────────────\n";
                 std::cout << "  1. Check password expiry\n";
                 std::cout << "  2. Change password\n";
@@ -177,9 +173,7 @@ class EngineeringConsoleUI : public QObject
         std::cin >> currentPwd;
         std::cout << "  New password: ";
         std::cin >> newPwd;
-        m_authService->changePassword(QString::fromStdString(currentPwd),
-                                      QString::fromStdString(newPwd),
-                                      QString::fromStdString(newPwd));
+        m_authService->changePassword(QString::fromStdString(currentPwd), QString::fromStdString(newPwd), QString::fromStdString(newPwd));
     }
 
     void refreshToken()
@@ -202,7 +196,7 @@ class EngineeringConsoleUI : public QObject
     {
         std::cout << "\n[Health check...]\n";
         m_apiClient->get("/health",
-                         [this](const ApiResponse &response)
+                         [this](const ApiResponse& response)
                          {
                              if (response.success)
                              {
@@ -210,14 +204,13 @@ class EngineeringConsoleUI : public QObject
                              }
                              else
                              {
-                                 std::cout << "  ❌ Health check failed: "
-                                           << response.errorString.toStdString() << "\n";
+                                 std::cout << "  ❌ Health check failed: " << response.errorString.toStdString() << "\n";
                              }
                              showMainMenu();
                          });
     }
 
-  private:
+private:
     QString m_host;
     int m_port;
     std::shared_ptr<ApiClient> m_apiClient;
@@ -225,15 +218,14 @@ class EngineeringConsoleUI : public QObject
     UserSession m_currentSession;
 };
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     QCoreApplication app(argc, argv);
     QCoreApplication::setApplicationName("EngineeringClient");
 
     QCommandLineParser parser;
     parser.addHelpOption();
-    QCommandLineOption hostOption(QStringList() << "s" << "server", "Server hostname", "server",
-                                  "localhost");
+    QCommandLineOption hostOption(QStringList() << "s" << "server", "Server hostname", "server", "localhost");
     parser.addOption(hostOption);
     QCommandLineOption portOption(QStringList() << "p" << "port", "Server port", "port", "8000");
     parser.addOption(portOption);

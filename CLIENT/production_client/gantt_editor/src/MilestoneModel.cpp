@@ -1,11 +1,12 @@
 #include "MilestoneModel.h"
-#include <QUuid>
+
 #include <QDebug>
+#include <QUuid>
 #include <algorithm>
 
-MilestoneModel::MilestoneModel(QObject *parent) : QAbstractListModel(parent) {}
+MilestoneModel::MilestoneModel(QObject* parent) : QAbstractListModel(parent) {}
 
-int MilestoneModel::rowCount(const QModelIndex &parent) const
+int MilestoneModel::rowCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent)
     return m_milestones.count();
@@ -28,26 +29,43 @@ QHash<int, QByteArray> MilestoneModel::roleNames() const
     return roles;
 }
 
-QVariant MilestoneModel::data(const QModelIndex &index, int role) const
+QVariant MilestoneModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid() || index.row() >= m_milestones.size())
         return QVariant();
 
-    const Milestone &ms = m_milestones[index.row()];
+    const Milestone& ms = m_milestones[index.row()];
     switch (role)
     {
-        case Qt::DisplayRole: return ms.abbreviation;
-        case Qt::UserRole + 1: return ms.id;
-        case Qt::UserRole + 2: return ms.fullName;
-        case Qt::UserRole + 3: return ms.plannedDate;
-        case Qt::UserRole + 4: return ms.actualDate;
-        case Qt::UserRole + 5: return static_cast<int>(ms.status);
-        case Qt::UserRole + 7: { QVariantList history; for (const QDate& d : ms.rescheduleHistory) history.append(d.toString("dd.MM.yyyy")); return history; }
-        case Qt::UserRole + 6: return GanttDefines::getMilestoneStatusColor(ms.status);
-        case Qt::UserRole + 8: return ms.tooltip;
-        case Qt::UserRole + 9: return ms.weekOffset;
-        case Qt::UserRole + 10: return ms.sortOrder;
-        default: return QVariant();
+    case Qt::DisplayRole:
+        return ms.abbreviation;
+    case Qt::UserRole + 1:
+        return ms.id;
+    case Qt::UserRole + 2:
+        return ms.fullName;
+    case Qt::UserRole + 3:
+        return ms.plannedDate;
+    case Qt::UserRole + 4:
+        return ms.actualDate;
+    case Qt::UserRole + 5:
+        return static_cast<int>(ms.status);
+    case Qt::UserRole + 7:
+    {
+        QVariantList history;
+        for (const QDate& d : ms.rescheduleHistory)
+            history.append(d.toString("dd.MM.yyyy"));
+        return history;
+    }
+    case Qt::UserRole + 6:
+        return GanttDefines::getMilestoneStatusColor(ms.status);
+    case Qt::UserRole + 8:
+        return ms.tooltip;
+    case Qt::UserRole + 9:
+        return ms.weekOffset;
+    case Qt::UserRole + 10:
+        return ms.sortOrder;
+    default:
+        return QVariant();
     }
 }
 
@@ -105,10 +123,12 @@ void MilestoneModel::addMilestoneFull(const QString& id,
     ms.sortOrder = sortOrder;
 
     // История переносов: [{old_planned, new_planned, ...}]
-    for (const QVariant& h : rescheduleHistory) {
+    for (const QVariant& h : rescheduleHistory)
+    {
         QVariantMap hm = h.toMap();
         QDate oldPlanned = QDate::fromString(hm.value("old_planned").toString(), Qt::ISODate);
-        if (oldPlanned.isValid()) ms.rescheduleHistory.append(oldPlanned);
+        if (oldPlanned.isValid())
+            ms.rescheduleHistory.append(oldPlanned);
     }
 
     m_milestones.append(ms);
@@ -137,8 +157,8 @@ void MilestoneModel::setMilestoneCompleted(const QString& milestoneId)
         {
             if (m_milestones[i].status != GanttDefines::MilestoneStatus::Completed)
             {
-                qDebug() << "MilestoneModel::setMilestoneCompleted: cannot complete"
-                         << milestoneId << "- previous milestone" << m_milestones[i].id << "not completed";
+                qDebug() << "MilestoneModel::setMilestoneCompleted: cannot complete" << milestoneId << "- previous milestone" << m_milestones[i].id
+                         << "not completed";
                 return;
             }
         }
@@ -187,7 +207,8 @@ void MilestoneModel::setRescheduleHistory(const QString& milestoneId, const QVar
         for (const auto& h : history)
         {
             QDate d = QDate::fromString(h.toString(), "dd.MM.yyyy");
-            if (d.isValid()) m_milestones[index].rescheduleHistory.append(d);
+            if (d.isValid())
+                m_milestones[index].rescheduleHistory.append(d);
         }
         QModelIndex modelIndex = createIndex(index, 0);
         emit dataChanged(modelIndex, modelIndex);
@@ -198,8 +219,10 @@ void MilestoneModel::setRescheduleHistory(const QString& milestoneId, const QVar
 QDate MilestoneModel::adjustToNextMonday(QDate date)
 {
     int dayOfWeek = date.dayOfWeek();
-    if (dayOfWeek == 6) return date.addDays(2);
-    else if (dayOfWeek == 7) return date.addDays(1);
+    if (dayOfWeek == 6)
+        return date.addDays(2);
+    else if (dayOfWeek == 7)
+        return date.addDays(1);
     return date;
 }
 
@@ -224,12 +247,10 @@ void MilestoneModel::loadFromTemplate(const QVariantList& templates, const QDate
         m_milestones.append(ms);
     }
 
-    std::sort(m_milestones.begin(), m_milestones.end(), [](const Milestone& a, const Milestone& b)
-    {
-        return a.plannedDate < b.plannedDate;
-    });
+    std::sort(m_milestones.begin(), m_milestones.end(), [](const Milestone& a, const Milestone& b) { return a.plannedDate < b.plannedDate; });
 
-    if (!m_milestones.isEmpty()) m_originalFirstDate = m_milestones.first().plannedDate;
+    if (!m_milestones.isEmpty())
+        m_originalFirstDate = m_milestones.first().plannedDate;
 
     endResetModel();
     emit milestonesChanged();
@@ -285,11 +306,13 @@ QVariantList MilestoneModel::getAllMilestones() const
 
 QDate MilestoneModel::getFirstMilestoneDate()
 {
-    if (m_milestones.isEmpty()) return QDate::currentDate();
+    if (m_milestones.isEmpty())
+        return QDate::currentDate();
     QDate first = m_milestones[0].plannedDate;
     for (const auto& ms : m_milestones)
     {
-        if (ms.plannedDate < first) first = ms.plannedDate;
+        if (ms.plannedDate < first)
+            first = ms.plannedDate;
     }
     return first;
 }
@@ -301,11 +324,13 @@ QDate MilestoneModel::getOriginalFirstMilestoneDate()
 
 QDate MilestoneModel::getLastMilestoneDate()
 {
-    if (m_milestones.isEmpty()) return QDate::currentDate();
+    if (m_milestones.isEmpty())
+        return QDate::currentDate();
     QDate last = m_milestones[0].plannedDate;
     for (const auto& ms : m_milestones)
     {
-        if (ms.plannedDate > last) last = ms.plannedDate;
+        if (ms.plannedDate > last)
+            last = ms.plannedDate;
     }
     return last;
 }

@@ -1,9 +1,10 @@
 #ifndef MILESTONEMODEL_H
 #define MILESTONEMODEL_H
 
+#include "GlobalDefines.h"
+
 #include <QAbstractListModel>
 #include <QDate>
-#include "GlobalDefines.h"
 
 class MilestoneModel : public QAbstractListModel
 {
@@ -24,10 +25,10 @@ public:
         int sortOrder = 0;
     };
 
-    explicit MilestoneModel(QObject *parent = nullptr);
+    explicit MilestoneModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
     Q_INVOKABLE void addMilestone(const QString& abbreviation, const QString& fullName, const QDate& plannedDate);

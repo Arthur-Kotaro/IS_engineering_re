@@ -10,13 +10,13 @@ namespace TestHelpers
 {
 
 // Генерация JWT токена для тестов
-QString generateTestJwtToken(const QJsonObject &payload);
+QString generateTestJwtToken(const QJsonObject& payload);
 
 // Создание тестового payload пользователя
 QJsonObject createTestUserPayload();
 
 // Создание ответа сервера для тестов
-QJsonObject createLoginResponse(const QString &accessToken, const QString &refreshToken);
+QJsonObject createLoginResponse(const QString& accessToken, const QString& refreshToken);
 
 } // namespace TestHelpers
 

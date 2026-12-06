@@ -17,7 +17,7 @@ using ::testing::Invoke;
 
 class EngineeringConsoleUITest : public ::testing::Test
 {
-  protected:
+protected:
     void SetUp() override
     {
         mockApiClient = std::make_shared<testing::NiceMock<MockApiClient>>();
@@ -43,8 +43,7 @@ TEST_F(EngineeringConsoleUITest, SuccessfulUserLogin)
 
     EXPECT_CALL(*mockApiClient, post("/auth/login", _, _))
         .WillOnce(Invoke(
-            [accessToken, refreshToken](const QString &, const QJsonObject &data,
-                                        ApiCallback callback)
+            [accessToken, refreshToken](const QString&, const QJsonObject& data, ApiCallback callback)
             {
                 // Проверяем данные входа
                 EXPECT_EQ(data["email"].toString(), "test@example.com");
@@ -63,8 +62,7 @@ TEST_F(EngineeringConsoleUITest, SuccessfulUserLogin)
             }));
 
     bool loginSuccess = false;
-    connect(authService.get(), &AuthService::loginCompleted,
-            [&](const AuthResult &result) { loginSuccess = result.success; });
+    connect(authService.get(), &AuthService::loginCompleted, [&](const AuthResult& result) { loginSuccess = result.success; });
 
     authService->login(email, password);
 
@@ -80,7 +78,7 @@ TEST_F(EngineeringConsoleUITest, LoginFailureWithInvalidCredentials)
 {
     EXPECT_CALL(*mockApiClient, post("/auth/login", _, _))
         .WillOnce(Invoke(
-            [](const QString &, const QJsonObject &, ApiCallback callback)
+            [](const QString&, const QJsonObject&, ApiCallback callback)
             {
                 ApiResponse response;
                 response.success = false;
@@ -93,8 +91,9 @@ TEST_F(EngineeringConsoleUITest, LoginFailureWithInvalidCredentials)
     bool loginFailed = false;
     QString errorType;
 
-    connect(authService.get(), &AuthService::loginCompleted,
-            [&](const AuthResult &result)
+    connect(authService.get(),
+            &AuthService::loginCompleted,
+            [&](const AuthResult& result)
             {
                 loginFailed = !result.success;
                 errorType = result.errorType;
@@ -120,7 +119,7 @@ TEST_F(EngineeringConsoleUITest, PasswordExpiryCheckAfterLogin)
 
     EXPECT_CALL(*mockApiClient, get("/auth/password-expiry", _))
         .WillOnce(Invoke(
-            [](const QString &, ApiCallback callback)
+            [](const QString&, ApiCallback callback)
             {
                 ApiResponse response;
                 response.success = true;
@@ -138,8 +137,9 @@ TEST_F(EngineeringConsoleUITest, PasswordExpiryCheckAfterLogin)
     bool expiryChecked = false;
     int daysRemaining = 0;
 
-    connect(authService.get(), &AuthService::passwordExpiryInfo,
-            [&](int days, bool, const QString &)
+    connect(authService.get(),
+            &AuthService::passwordExpiryInfo,
+            [&](int days, bool, const QString&)
             {
                 daysRemaining = days;
                 expiryChecked = true;
@@ -164,8 +164,7 @@ TEST_F(EngineeringConsoleUITest, TokenRefresh)
 
     EXPECT_CALL(*mockApiClient, post("/auth/refresh", _, _))
         .WillOnce(Invoke(
-            [newAccessToken, newRefreshToken](const QString &, const QJsonObject &data,
-                                              ApiCallback callback)
+            [newAccessToken, newRefreshToken](const QString&, const QJsonObject& data, ApiCallback callback)
             {
                 EXPECT_EQ(data["refresh_token"].toString(), "old_refresh");
 
@@ -179,8 +178,9 @@ TEST_F(EngineeringConsoleUITest, TokenRefresh)
             }));
 
     bool tokenRefreshed = false;
-    connect(authService.get(), &AuthService::tokenRefreshed,
-            [&](const QString &access, const QString &refresh)
+    connect(authService.get(),
+            &AuthService::tokenRefreshed,
+            [&](const QString& access, const QString& refresh)
             {
                 EXPECT_EQ(access, newAccessToken);
                 EXPECT_EQ(refresh, newRefreshToken);
@@ -204,7 +204,7 @@ TEST_F(EngineeringConsoleUITest, ChangePassword)
 
     EXPECT_CALL(*mockApiClient, post("/auth/change-password", _, _))
         .WillOnce(Invoke(
-            [currentPwd, newPwd](const QString &, const QJsonObject &data, ApiCallback callback)
+            [currentPwd, newPwd](const QString&, const QJsonObject& data, ApiCallback callback)
             {
                 EXPECT_EQ(data["current_password"].toString(), currentPwd);
                 EXPECT_EQ(data["new_password"].toString(), newPwd);
@@ -218,8 +218,7 @@ TEST_F(EngineeringConsoleUITest, ChangePassword)
             }));
 
     bool passwordChanged = false;
-    connect(authService.get(), &AuthService::passwordChanged,
-            [&](bool success, const QString &) { passwordChanged = success; });
+    connect(authService.get(), &AuthService::passwordChanged, [&](bool success, const QString&) { passwordChanged = success; });
 
     authService->changePassword(currentPwd, newPwd);
 
@@ -237,7 +236,7 @@ TEST_F(EngineeringConsoleUITest, ResetPassword)
 
     EXPECT_CALL(*mockApiClient, post("/auth/reset-password", _, _))
         .WillOnce(Invoke(
-            [email](const QString &, const QJsonObject &data, ApiCallback callback)
+            [email](const QString&, const QJsonObject& data, ApiCallback callback)
             {
                 EXPECT_EQ(data["email"].toString(), email);
 
@@ -250,8 +249,7 @@ TEST_F(EngineeringConsoleUITest, ResetPassword)
             }));
 
     bool passwordReset = false;
-    connect(authService.get(), &AuthService::passwordReset,
-            [&](bool success, const QString &) { passwordReset = success; });
+    connect(authService.get(), &AuthService::passwordReset, [&](bool success, const QString&) { passwordReset = success; });
 
     authService->resetPassword(email);
 
@@ -267,7 +265,7 @@ TEST_F(EngineeringConsoleUITest, HandleNetworkError)
 {
     EXPECT_CALL(*mockApiClient, post("/auth/login", _, _))
         .WillOnce(Invoke(
-            [](const QString &, const QJsonObject &, ApiCallback callback)
+            [](const QString&, const QJsonObject&, ApiCallback callback)
             {
                 ApiResponse response;
                 response.success = false;
@@ -277,8 +275,7 @@ TEST_F(EngineeringConsoleUITest, HandleNetworkError)
             }));
 
     QString errorType;
-    connect(authService.get(), &AuthService::loginCompleted,
-            [&](const AuthResult &result) { errorType = result.errorType; });
+    connect(authService.get(), &AuthService::loginCompleted, [&](const AuthResult& result) { errorType = result.errorType; });
 
     authService->login("test@example.com", "password");
 

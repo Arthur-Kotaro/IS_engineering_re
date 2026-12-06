@@ -22,6 +22,7 @@ qt6_standard_project_setup()
 # ---------- GanttEditorLib (общая библиотека) ----------
 set(GANTT_SOURCES
     src/TaskModel.cpp
+    src/TaskModelReorder.cpp
     src/GroupModel.cpp
     src/MilestoneModel.cpp
     src/DependencyModel.cpp

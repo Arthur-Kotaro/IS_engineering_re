@@ -1,18 +1,18 @@
 #ifndef WEBSOCKETCLIENT_H
 #define WEBSOCKETCLIENT_H
 
-#include <QObject>
-#include <QWebSocket>
 #include <QJsonObject>
+#include <QObject>
 #include <QQueue>
 #include <QTimer>
+#include <QWebSocket>
 #include <functional>
 
 class WebSocketClient : public QObject
 {
     Q_OBJECT
 public:
-    explicit WebSocketClient(QObject *parent = nullptr);
+    explicit WebSocketClient(QObject* parent = nullptr);
     ~WebSocketClient();
 
     void connectToServer(const QString& url, const QString& token);
@@ -20,21 +20,28 @@ public:
     void sendDiff(const QJsonObject& diff);
 
     // Установка ID пользователя для прямых подключений (WS к BUS)
-    void setUserId(int userId) { m_userId = userId; }
+    void setUserId(int userId)
+    {
+        m_userId = userId;
+    }
 
     // Callback для refresh токена (аналогично ApiClient).
     // Вызывается при 401 / "Token expired" / close code 1008.
     // Возвращает true, если refresh запрошен; после успешного refresh
     // клиент должен вызвать onTokenRefreshed(newToken) — переподключение.
     using TokenExpiredHandler = std::function<bool()>;
-    void setOnTokenExpired(TokenExpiredHandler handler) { m_onTokenExpired = std::move(handler); }
+    void setOnTokenExpired(TokenExpiredHandler handler)
+    {
+        m_onTokenExpired = std::move(handler);
+    }
     void onTokenRefreshed(const QString& newToken);
     void onTokenRefreshFailed();
 
     // Индикатор состояния
     Q_PROPERTY(QString connectionState READ connectionState NOTIFY connectionStateChanged)
 
-    enum State {
+    enum State
+    {
         Disconnected = 0,
         Connecting,
         Connected,
@@ -42,11 +49,17 @@ public:
     };
     Q_ENUM(State)
 
-    State state() const { return m_state; }
+    State state() const
+    {
+        return m_state;
+    }
     QString connectionState() const;
 
     // Установка версии для last_version
-    void setLastVersion(int version) { m_lastVersion = version; }
+    void setLastVersion(int version)
+    {
+        m_lastVersion = version;
+    }
 
 signals:
     void connected();

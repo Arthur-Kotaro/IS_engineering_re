@@ -1,26 +1,28 @@
 #ifndef DEPENDENCYMODEL_H
 #define DEPENDENCYMODEL_H
 
+#include "GlobalDefines.h"
+
 #include <QAbstractListModel>
 #include <QMap>
-#include "GlobalDefines.h"
 
 class DependencyModel : public QAbstractListModel
 {
     Q_OBJECT
 
 public:
-    struct Dependency {
+    struct Dependency
+    {
         QString id;
         QString predecessorId;
         QString successorId;
         GanttDefines::DependencyType type;
     };
 
-    explicit DependencyModel(QObject *parent = nullptr);
+    explicit DependencyModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
     Q_INVOKABLE bool addDependency(const QString& predecessorId, const QString& successorId);

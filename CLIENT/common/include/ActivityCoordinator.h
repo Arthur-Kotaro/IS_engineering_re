@@ -1,10 +1,10 @@
 #ifndef ACTIVITYCOORDINATOR_H
 #define ACTIVITYCOORDINATOR_H
 
-#include <QObject>
-#include <QLocalServer>
-#include <QList>
 #include <QDateTime>
+#include <QList>
+#include <QLocalServer>
+#include <QObject>
 #include <QTimer>
 
 class QLocalSocket;
@@ -21,14 +21,20 @@ class ActivityCoordinator : public QObject
 {
     Q_OBJECT
 public:
-    explicit ActivityCoordinator(QObject *parent = nullptr);
+    explicit ActivityCoordinator(QObject* parent = nullptr);
     ~ActivityCoordinator();
 
     bool listen();
     void stop();
 
-    void setServerName(const QString& name) { m_serverName = name; }
-    void setTimeoutMinutes(int minutes) { m_timeoutMinutes = minutes; }
+    void setServerName(const QString& name)
+    {
+        m_serverName = name;
+    }
+    void setTimeoutMinutes(int minutes)
+    {
+        m_timeoutMinutes = minutes;
+    }
 
     // Ручная отметка активности (из main: пользователь кликнул/ввёл)
     void notifyLocalActivity();

@@ -1,18 +1,18 @@
 #ifndef GANTTAPICLIENT_H
 #define GANTTAPICLIENT_H
 
-#include <QObject>
-#include <QString>
-#include <QVariantMap>
-#include <QVariantList>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QObject>
+#include <QString>
+#include <QVariantList>
+#include <QVariantMap>
 
 class GanttApiClient : public QObject
 {
     Q_OBJECT
 public:
-    explicit GanttApiClient(QObject *parent = nullptr);
+    explicit GanttApiClient(QObject* parent = nullptr);
 
     void setBaseUrl(const QString& url);
     void setToken(const QString& token);
@@ -32,8 +32,7 @@ public:
 
     // BUS: ЛГ-зависимости
     void loadLgDependencies(const QString& lgId, const QString& busUrl);
-    void createLgDependency(const QString& lgId, const QString& busUrl,
-                            const QString& predecessorId, const QString& successorId);
+    void createLgDependency(const QString& lgId, const QString& busUrl, const QString& predecessorId, const QString& successorId);
     void deleteLgDependency(const QString& lgId, const QString& busUrl, const QString& depId);
 
 signals:

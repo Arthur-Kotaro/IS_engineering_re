@@ -1,9 +1,9 @@
 #ifndef TOKENREFRESHCLIENT_H
 #define TOKENREFRESHCLIENT_H
 
-#include <QObject>
-#include <QLocalSocket>
 #include <QJsonObject>
+#include <QLocalSocket>
+#include <QObject>
 #include <QTimer>
 
 /**
@@ -20,11 +20,14 @@ class TokenRefreshClient : public QObject
 {
     Q_OBJECT
 public:
-    explicit TokenRefreshClient(QObject *parent = nullptr);
+    explicit TokenRefreshClient(QObject* parent = nullptr);
     ~TokenRefreshClient();
 
     // Установить имя сервера (по умолчанию "engineering_re_token_refresh")
-    void setServerName(const QString& name) { m_serverName = name; }
+    void setServerName(const QString& name)
+    {
+        m_serverName = name;
+    }
 
     // Запросить refresh. Возвращает true, если запрос отправлен.
     // Результат — сигнал tokenRefreshed / refreshFailed.

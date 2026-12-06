@@ -10,15 +10,14 @@
 namespace UsersService
 {
 
-AuthService::AuthService(std::shared_ptr<ApiClient> apiClient, QObject *parent)
-    : QObject(parent), m_apiClient(apiClient)
+AuthService::AuthService(std::shared_ptr<ApiClient> apiClient, QObject* parent) : QObject(parent), m_apiClient(apiClient)
 {
     // ApiClient при 401 + "Token expired" вызывает этот callback.
     // Возвращает true — если refresh запрошен (запрос будет повторён после tokenRefreshed).
     m_apiClient->setOnTokenExpired([this]() { return handleTokenExpired(); });
 }
 
-void AuthService::parseJwtPayload(const QString &token, QJsonObject &payload)
+void AuthService::parseJwtPayload(const QString& token, QJsonObject& payload)
 {
     QStringList parts = token.split('.');
     if (parts.size() >= 2)
@@ -35,7 +34,8 @@ void AuthService::parseJwtPayload(const QString &token, QJsonObject &payload)
 
 bool AuthService::handleTokenExpired()
 {
-    if (m_currentSession.refreshToken.isEmpty()) {
+    if (m_currentSession.refreshToken.isEmpty())
+    {
         qDebug() << "AuthService::handleTokenExpired: no refresh token, session expired";
         return false;
     }
@@ -44,15 +44,16 @@ bool AuthService::handleTokenExpired()
     return true;
 }
 
-void AuthService::login(const QString &email, const QString &password)
+void AuthService::login(const QString& email, const QString& password)
 {
     QJsonObject loginData;
     loginData["email"] = email;
     loginData["password"] = password;
 
     qDebug() << "Login request to:" << email;
-    m_apiClient->post("/login", loginData,
-                      [this, email](const ApiResponse &response)
+    m_apiClient->post("/login",
+                      loginData,
+                      [this, email](const ApiResponse& response)
                       {
                           AuthResult result;
 
@@ -91,7 +92,7 @@ void AuthService::fetchUserProfile()
 {
     qDebug() << "Fetching user profile...";
     m_apiClient->get("/users/me",
-                     [this](const ApiResponse &response)
+                     [this](const ApiResponse& response)
                      {
                          if (response.success)
                          {
@@ -115,7 +116,7 @@ void AuthService::checkPasswordExpiry()
     qDebug() << "Checking password expiry...";
 
     m_apiClient->get("/password-expiry",
-                     [this](const ApiResponse &response)
+                     [this](const ApiResponse& response)
                      {
                          if (response.success)
                          {
@@ -133,13 +134,14 @@ void AuthService::checkPasswordExpiry()
                      });
 }
 
-void AuthService::refreshToken(const QString &refreshToken)
+void AuthService::refreshToken(const QString& refreshToken)
 {
     QJsonObject refreshData;
     refreshData["refresh_token"] = refreshToken;
 
-    m_apiClient->post("/refresh", refreshData,
-                      [this](const ApiResponse &response)
+    m_apiClient->post("/refresh",
+                      refreshData,
+                      [this](const ApiResponse& response)
                       {
                           if (response.success)
                           {
@@ -172,14 +174,15 @@ void AuthService::refreshToken(const QString &refreshToken)
                       });
 }
 
-void AuthService::logout(const QString &refreshToken)
+void AuthService::logout(const QString& refreshToken)
 {
     QJsonObject logoutData;
     if (!refreshToken.isEmpty())
         logoutData["refresh_token"] = refreshToken;
 
-    m_apiClient->post("/logout", logoutData,
-                      [this](const ApiResponse &response)
+    m_apiClient->post("/logout",
+                      logoutData,
+                      [this](const ApiResponse& response)
                       {
                           m_currentSession = UserSession();
                           m_apiClient->clearAuthToken();
@@ -187,16 +190,16 @@ void AuthService::logout(const QString &refreshToken)
                       });
 }
 
-void AuthService::changePassword(const QString &currentPassword, const QString &newPassword,
-                                 const QString &confirmPassword)
+void AuthService::changePassword(const QString& currentPassword, const QString& newPassword, const QString& confirmPassword)
 {
     QJsonObject changeData;
     changeData["current_password"] = currentPassword;
     changeData["new_password"] = newPassword;
     changeData["confirm_password"] = confirmPassword;
 
-    m_apiClient->post("/change-password", changeData,
-                      [this](const ApiResponse &response)
+    m_apiClient->post("/change-password",
+                      changeData,
+                      [this](const ApiResponse& response)
                       {
                           if (response.success)
                           {
@@ -216,13 +219,14 @@ void AuthService::changePassword(const QString &currentPassword, const QString &
                       });
 }
 
-void AuthService::resetPassword(const QString &email)
+void AuthService::resetPassword(const QString& email)
 {
     QJsonObject resetData;
     resetData["email"] = email;
 
-    m_apiClient->post("/reset-password", resetData,
-                      [this](const ApiResponse &response)
+    m_apiClient->post("/reset-password",
+                      resetData,
+                      [this](const ApiResponse& response)
                       {
                           if (response.success)
                           {
@@ -239,7 +243,7 @@ void AuthService::resetPassword(const QString &email)
 void AuthService::fetchUserStatus()
 {
     m_apiClient->get("/users/me/status",
-                     [this](const ApiResponse &response)
+                     [this](const ApiResponse& response)
                      {
                          if (response.success)
                              emit statusFetched(response.data.object());
@@ -251,7 +255,7 @@ UserSession AuthService::currentSession() const
     return m_currentSession;
 }
 
-void AuthService::restoreSession(const QString &accessToken, const QString &refreshToken)
+void AuthService::restoreSession(const QString& accessToken, const QString& refreshToken)
 {
     m_currentSession.accessToken = accessToken;
     m_currentSession.refreshToken = refreshToken;
@@ -269,13 +273,13 @@ bool AuthService::isSessionValid() const
 
 void AuthService::updateSessionFromTokens()
 {
-    const QJsonObject &payload = m_currentSession.userPayload;
+    const QJsonObject& payload = m_currentSession.userPayload;
     m_currentSession.profile.userId = payload["user_id"].toInt();
     m_currentSession.profile.positionCode = payload["position"].toString();
 
     QJsonArray rolesArray = payload["roles"].toArray();
     m_currentSession.profile.roleCodes.clear();
-    for (const auto &role : rolesArray)
+    for (const auto& role : rolesArray)
         m_currentSession.profile.roleCodes.append(role.toString());
     m_currentSession.profile.isSuperAdmin = payload["is_super_admin"].toBool();
 }

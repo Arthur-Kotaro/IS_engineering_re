@@ -1,15 +1,16 @@
 #ifndef TASKCONTROLLER_H
 #define TASKCONTROLLER_H
 
-#include <QObject>
 #include "ProjectData.h"
 #include "SettingsManager.h"
+
+#include <QObject>
 
 class TaskController : public QObject
 {
     Q_OBJECT
 public:
-    explicit TaskController(ProjectData* projectData, SettingsManager* settingsManager, QObject *parent = nullptr);
+    explicit TaskController(ProjectData* projectData, SettingsManager* settingsManager, QObject* parent = nullptr);
 
     Q_INVOKABLE void addTask(const QString& groupId, const QString& title, const QString& responsible, const QDate& startDate, const QDate& endDate);
     Q_INVOKABLE void addTaskWithoutDates(const QString& groupId, const QString& title, const QString& responsible);

@@ -1,12 +1,14 @@
 #include "SessionManager.h"
+
 #include "ProjectController.h"
+
+#include <QDebug>
+#include <QFile>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQuickWindow>
-#include <QDebug>
-#include <QFile>
 
-SessionManager::SessionManager(QObject *parent) : QObject(parent) {}
+SessionManager::SessionManager(QObject* parent) : QObject(parent) {}
 
 SessionManager::~SessionManager() {}
 
@@ -35,7 +37,12 @@ bool SessionManager::openLocalGraphSession(const QString& taskId)
         if (session.window)
         {
             QQuickWindow* qw = qobject_cast<QQuickWindow*>(session.window);
-            if (qw) { qw->show(); qw->raise(); qw->requestActivate(); }
+            if (qw)
+            {
+                qw->show();
+                qw->raise();
+                qw->requestActivate();
+            }
         }
         return true;
     }
@@ -67,7 +74,7 @@ bool SessionManager::openLocalGraphSession(const QString& taskId)
         if (!masterTask.isEmpty())
         {
             QDate targetStart = masterTask["startDate"].toDate();
-            QDate targetEnd   = masterTask["endDate"].toDate();
+            QDate targetEnd = masterTask["endDate"].toDate();
 
             if (targetStart.isValid())
                 controller->get_projectData()->set_LinkedTargetStart(targetStart);
@@ -80,10 +87,11 @@ bool SessionManager::openLocalGraphSession(const QString& taskId)
             for (const QString& pid : predIds)
             {
                 QVariantMap pt = master->get_taskModel()->getTask(pid);
-                if (pt.isEmpty()) continue;
+                if (pt.isEmpty())
+                    continue;
 
                 QDate peForecast = pt["forecastEnd"].toDate();
-                QDate peTarget   = pt["endDate"].toDate();
+                QDate peTarget = pt["endDate"].toDate();
                 QDate pe = peForecast.isValid() ? peForecast : peTarget;
 
                 if (pe.isValid() && (!maxPredEnd.isValid() || pe > maxPredEnd))
@@ -121,20 +129,29 @@ bool SessionManager::openLocalGraphSession(const QString& taskId)
     m_localSessions.insert(taskId, session);
 
     // При сохранении ЛГ уведомляем главное окно
-    connect(controller, &ProjectController::projectSaved, this, [this, taskId, controller]() {
-        QString path = controller->get_projectData()->get_filePath();
-        emit localGraphSaved(taskId, path);
-    });
+    connect(controller,
+            &ProjectController::projectSaved,
+            this,
+            [this, taskId, controller]()
+            {
+                QString path = controller->get_projectData()->get_filePath();
+                emit localGraphSaved(taskId, path);
+            });
 
     QQuickWindow* qw = qobject_cast<QQuickWindow*>(window);
-    if (qw) { qw->raise(); qw->requestActivate(); }
+    if (qw)
+    {
+        qw->raise();
+        qw->requestActivate();
+    }
 
     return true;
 }
 
 void SessionManager::closeLocalGraphSession(const QString& taskId)
 {
-    if (!m_localSessions.contains(taskId)) return;
+    if (!m_localSessions.contains(taskId))
+        return;
 
     LocalSession session = m_localSessions.take(taskId);
     if (session.window)
@@ -143,7 +160,8 @@ void SessionManager::closeLocalGraphSession(const QString& taskId)
 
 void SessionManager::notifyWindowClosed(const QString& taskId)
 {
-    if (!m_localSessions.contains(taskId)) return;
+    if (!m_localSessions.contains(taskId))
+        return;
 
     LocalSession session = m_localSessions.take(taskId);
 
@@ -158,9 +176,12 @@ void SessionManager::notifyWindowClosed(const QString& taskId)
         }
     }
 
-    if (session.window) session.window->deleteLater();
-    if (session.controller) session.controller->deleteLater();
-    if (session.engine) session.engine->deleteLater();
+    if (session.window)
+        session.window->deleteLater();
+    if (session.controller)
+        session.controller->deleteLater();
+    if (session.engine)
+        session.engine->deleteLater();
 
     emit localGraphSessionClosed(taskId);
 }
@@ -175,16 +196,20 @@ void SettingsManager::setHolidaysFromJson(const QVariantList& holidays)
         hol.name = h.value("name").toString();
         QDate start = QDate::fromString(h.value("start_date").toString(), Qt::ISODate);
         QDate end = QDate::fromString(h.value("end_date").toString(), Qt::ISODate);
-        if (!start.isValid()) continue;
+        if (!start.isValid())
+            continue;
         hol.startDay = start.day();
         hol.startMonth = start.month();
         hol.startYear = start.year();
         hol.isYearly = h.value("is_yearly").toBool();
-        if (end.isValid()) {
+        if (end.isValid())
+        {
             hol.endDay = end.day();
             hol.endMonth = end.month();
             hol.endYear = end.year();
-        } else {
+        }
+        else
+        {
             hol.endDay = hol.startDay;
             hol.endMonth = hol.startMonth;
             hol.endYear = hol.startYear;

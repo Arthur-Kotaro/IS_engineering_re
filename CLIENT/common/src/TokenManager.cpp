@@ -8,9 +8,9 @@
 namespace UsersService
 {
 
-TokenManager::TokenManager(QObject *parent) : QObject(parent) {}
+TokenManager::TokenManager(QObject* parent) : QObject(parent) {}
 
-void TokenManager::setTokens(const QString &accessToken, const QString &refreshToken)
+void TokenManager::setTokens(const QString& accessToken, const QString& refreshToken)
 {
     m_accessToken = accessToken;
     m_refreshToken = refreshToken;
@@ -24,7 +24,7 @@ void TokenManager::clearTokens()
     emit tokensChanged();
 }
 
-void TokenManager::updateRefreshToken(const QString &refreshToken)
+void TokenManager::updateRefreshToken(const QString& refreshToken)
 {
     m_refreshToken = refreshToken;
     emit tokensChanged();
@@ -43,14 +43,14 @@ QJsonObject TokenManager::saveToJson() const
     return json;
 }
 
-void TokenManager::loadFromJson(const QJsonObject &json)
+void TokenManager::loadFromJson(const QJsonObject& json)
 {
     m_accessToken = json["access_token"].toString();
     m_refreshToken = json["refresh_token"].toString();
     emit tokensChanged();
 }
 
-QDateTime TokenManager::getTokenExpiry(const QString &token) const
+QDateTime TokenManager::getTokenExpiry(const QString& token) const
 {
     if (token.isEmpty())
         return QDateTime();
@@ -79,7 +79,7 @@ QDateTime TokenManager::getTokenExpiry(const QString &token) const
     return QDateTime::fromSecsSinceEpoch(exp, Qt::UTC);
 }
 
-bool TokenManager::isTokenValid(const QString &token) const
+bool TokenManager::isTokenValid(const QString& token) const
 {
     if (token.isEmpty())
         return false;

@@ -1,18 +1,19 @@
 #include "ExportManager.h"
+
 #include "ProjectData.h"
 
-#include <QProcess>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QCoreApplication>
 #include <QDataStream>
+#include <QDebug>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QDir>
-#include <QCoreApplication>
-#include <QDebug>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
 #include <QQuickWindow>
 
-ExportManager::ExportManager(QObject *parent) : QObject(parent) {}
+ExportManager::ExportManager(QObject* parent) : QObject(parent) {}
 
 ExportManager::~ExportManager()
 {
@@ -35,11 +36,20 @@ void ExportManager::setExportSettings(const QVariantMap& settings)
 
 bool ExportManager::exportToPng(ProjectData* project, const QString& filePath)
 {
-    if (!project) { emit exportFinished(false, "Нет данных проекта"); return false; }
-    if (m_process) { emit exportFinished(false, "Экспорт уже выполняется"); return false; }
+    if (!project)
+    {
+        emit exportFinished(false, "Нет данных проекта");
+        return false;
+    }
+    if (m_process)
+    {
+        emit exportFinished(false, "Экспорт уже выполняется");
+        return false;
+    }
 
     QString outPath = filePath;
-    if (!outPath.endsWith(".png", Qt::CaseInsensitive)) outPath += ".png";
+    if (!outPath.endsWith(".png", Qt::CaseInsensitive))
+        outPath += ".png";
 
     startExportProcess(project, outPath, false);
     return true;
@@ -48,11 +58,20 @@ bool ExportManager::exportToPng(ProjectData* project, const QString& filePath)
 bool ExportManager::exportToPdf(ProjectData* project, const QString& filePath, const QDate& exportDate)
 {
     Q_UNUSED(exportDate)
-    if (!project) { emit exportFinished(false, "Нет данных проекта"); return false; }
-    if (m_process) { emit exportFinished(false, "Экспорт уже выполняется"); return false; }
+    if (!project)
+    {
+        emit exportFinished(false, "Нет данных проекта");
+        return false;
+    }
+    if (m_process)
+    {
+        emit exportFinished(false, "Экспорт уже выполняется");
+        return false;
+    }
 
     QString outPath = filePath;
-    if (!outPath.endsWith(".pdf", Qt::CaseInsensitive)) outPath += ".pdf";
+    if (!outPath.endsWith(".pdf", Qt::CaseInsensitive))
+        outPath += ".pdf";
 
     startExportProcess(project, outPath, true);
     return true;
@@ -61,9 +80,10 @@ bool ExportManager::exportToPdf(ProjectData* project, const QString& filePath, c
 void ExportManager::startExportProcess(ProjectData* project, const QString& filePath, bool pdf)
 {
     qDebug() << "=== ExportManager: STARTING EXPORT PROCESS ===";
-    
+
     QVariantMap json = project->toJson();
-    if (!m_exportSettings.isEmpty()) json["exportSettings"] = m_exportSettings;
+    if (!m_exportSettings.isEmpty())
+        json["exportSettings"] = m_exportSettings;
     QByteArray jsonBytes = QJsonDocument::fromVariant(json).toJson(QJsonDocument::Compact);
     qDebug() << "JSON size:" << jsonBytes.size() << "bytes";
 
@@ -87,8 +107,7 @@ void ExportManager::startExportProcess(ProjectData* project, const QString& file
     m_process->setProcessChannelMode(QProcess::SeparateChannels);
 
     connect(m_process, &QProcess::finished, this, &ExportManager::onProcessFinished);
-    connect(m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred),
-            this, &ExportManager::onProcessError);
+    connect(m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &ExportManager::onProcessError);
 
     qDebug() << "Starting process...";
     m_process->start(rendererPath, QStringList());

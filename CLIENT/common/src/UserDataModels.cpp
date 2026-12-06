@@ -15,7 +15,7 @@ QJsonObject ProjectRole::toJson() const
     return json;
 }
 
-ProjectRole ProjectRole::fromJson(const QJsonObject &json)
+ProjectRole ProjectRole::fromJson(const QJsonObject& json)
 {
     ProjectRole role;
     role.projectId = json["project_id"].toInt();
@@ -35,7 +35,7 @@ QJsonObject UserInfo::toJson() const
     json["password_expires_at"] = passwordExpiresAt.toString(Qt::ISODate);
 
     QJsonArray rolesArray;
-    for (const auto &role : projectRoles)
+    for (const auto& role : projectRoles)
     {
         rolesArray.append(role.toJson());
     }
@@ -44,18 +44,17 @@ QJsonObject UserInfo::toJson() const
     return json;
 }
 
-UserInfo UserInfo::fromJson(const QJsonObject &json)
+UserInfo UserInfo::fromJson(const QJsonObject& json)
 {
     UserInfo info;
     info.userId = json["user_id"].toString();
     info.email = json["email"].toString();
     info.fullName = json["full_name"].toString();
     info.position = json["position"].toString();
-    info.passwordExpiresAt =
-        QDateTime::fromString(json["password_expires_at"].toString(), Qt::ISODate);
+    info.passwordExpiresAt = QDateTime::fromString(json["password_expires_at"].toString(), Qt::ISODate);
 
     QJsonArray rolesArray = json["project_roles"].toArray();
-    for (const auto &roleJson : rolesArray)
+    for (const auto& roleJson : rolesArray)
     {
         info.projectRoles.append(ProjectRole::fromJson(roleJson.toObject()));
     }

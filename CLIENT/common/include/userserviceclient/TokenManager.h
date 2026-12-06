@@ -15,12 +15,12 @@ class USERSERVICECLIENT_EXPORT TokenManager : public QObject
 {
     Q_OBJECT
 
-  public:
-    explicit TokenManager(QObject *parent = nullptr);
+public:
+    explicit TokenManager(QObject* parent = nullptr);
 
-    void setTokens(const QString &accessToken, const QString &refreshToken);
+    void setTokens(const QString& accessToken, const QString& refreshToken);
     void clearTokens();
-    void updateRefreshToken(const QString &refreshToken);
+    void updateRefreshToken(const QString& refreshToken);
 
     QString getAccessToken() const
     {
@@ -33,17 +33,17 @@ class USERSERVICECLIENT_EXPORT TokenManager : public QObject
     bool hasValidAccessToken() const;
 
     QJsonObject saveToJson() const;
-    void loadFromJson(const QJsonObject &json);
+    void loadFromJson(const QJsonObject& json);
 
-  signals:
+signals:
     void tokensChanged();
     void tokenExpired();
 
-  private:
-    bool isTokenValid(const QString &token) const;
-    QDateTime getTokenExpiry(const QString &token) const;
+private:
+    bool isTokenValid(const QString& token) const;
+    QDateTime getTokenExpiry(const QString& token) const;
 
-  private:
+private:
     QString m_accessToken;
     QString m_refreshToken;
 };

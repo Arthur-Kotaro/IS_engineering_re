@@ -1,13 +1,14 @@
 #ifndef LOCALGRAPHCONTROLLER_H
 #define LOCALGRAPHCONTROLLER_H
 
-#include <QObject>
-#include <QNetworkAccessManager>
-#include <QDate>
+#include "GanttApiClient.h"
 #include "ProjectData.h"
 #include "ResourceManager.h"
 #include "SettingsManager.h"
-#include "GanttApiClient.h"
+
+#include <QDate>
+#include <QNetworkAccessManager>
+#include <QObject>
 
 class LocalGraphController : public QObject
 {
@@ -15,14 +16,10 @@ class LocalGraphController : public QObject
     Q_PROPERTY(bool canCompleteLocalGraph READ canCompleteLocalGraph NOTIFY localGraphCanBeCompletedChanged)
 
 public:
-    explicit LocalGraphController(ProjectData* projectData,
-                                   ResourceManager* resourceManager,
-                                   SettingsManager* settingsManager,
-                                   GanttApiClient* apiClient,
-                                   QObject *parent = nullptr);
+    explicit LocalGraphController(
+        ProjectData* projectData, ResourceManager* resourceManager, SettingsManager* settingsManager, GanttApiClient* apiClient, QObject* parent = nullptr);
 
-    void setLocalGraphContext(const QString& lgId, const QString& busUrl,
-                              int projectId, int responsibleId, const QString& masterTaskId);
+    void setLocalGraphContext(const QString& lgId, const QString& busUrl, int projectId, int responsibleId, const QString& masterTaskId);
 
     bool canCompleteLocalGraph() const;
 
@@ -31,8 +28,7 @@ public:
     Q_INVOKABLE void detachLocalGraph(const QString& taskId, bool deleteFile);
     Q_INVOKABLE void refreshLocalGraphForecast(const QString& taskId);
 
-    Q_INVOKABLE void addLocalTask(const QString& title, const QString& responsible,
-                                  const QDate& startDate, const QDate& endDate);
+    Q_INVOKABLE void addLocalTask(const QString& title, const QString& responsible, const QDate& startDate, const QDate& endDate);
     Q_INVOKABLE void updateLocalTaskDates(const QString& taskId, const QDate& newStart, const QDate& newEnd);
     Q_INVOKABLE void setLocalTaskStatus(const QString& taskId, int status);
     Q_INVOKABLE void removeLocalTask(const QString& taskId);
@@ -75,8 +71,7 @@ private:
     QString m_pendingTaskId;
 
     QString getBusUrlForTask(const QString& taskId) const;
-    void pushForecastToMg(const QString& taskId, const QDate& forecastStart, const QDate& forecastEnd,
-                          int progressCurrent, int progressTotal, int status);
+    void pushForecastToMg(const QString& taskId, const QDate& forecastStart, const QDate& forecastEnd, int progressCurrent, int progressTotal, int status);
 };
 
 #endif

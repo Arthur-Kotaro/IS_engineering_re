@@ -1,10 +1,10 @@
 #ifndef ACTIVITYCLIENT_H
 #define ACTIVITYCLIENT_H
 
-#include <QObject>
-#include <QLocalSocket>
-#include <QTimer>
 #include <QDateTime>
+#include <QLocalSocket>
+#include <QObject>
+#include <QTimer>
 
 /**
  * Клиент активности (дочерние процессы: gantt_editor).
@@ -16,10 +16,13 @@ class ActivityClient : public QObject
 {
     Q_OBJECT
 public:
-    explicit ActivityClient(QObject *parent = nullptr);
+    explicit ActivityClient(QObject* parent = nullptr);
     ~ActivityClient();
 
-    void setServerName(const QString& name) { m_serverName = name; }
+    void setServerName(const QString& name)
+    {
+        m_serverName = name;
+    }
     void start();
     void stop();
 
@@ -31,7 +34,7 @@ signals:
 
 protected:
     // Перехват событий приложения (клик, ввод, движение мыши, wheel, touch)
-    bool eventFilter(QObject *obj, QEvent *event) override;
+    bool eventFilter(QObject* obj, QEvent* event) override;
 
 private slots:
     void onConnected();

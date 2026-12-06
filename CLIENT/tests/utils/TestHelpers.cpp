@@ -5,10 +5,9 @@
 namespace TestHelpers
 {
 
-QString generateTestJwtToken(const QJsonObject &payload)
+QString generateTestJwtToken(const QJsonObject& payload)
 {
-    QByteArray header =
-        QJsonDocument(QJsonObject{{"alg", "HS256"}, {"typ", "JWT"}}).toJson(QJsonDocument::Compact);
+    QByteArray header = QJsonDocument(QJsonObject{{"alg", "HS256"}, {"typ", "JWT"}}).toJson(QJsonDocument::Compact);
     QByteArray payloadBytes = QJsonDocument(payload).toJson(QJsonDocument::Compact);
 
     QString token = header.toBase64() + "." + payloadBytes.toBase64() + ".signature";
@@ -42,7 +41,7 @@ QJsonObject createTestUserPayload()
     return payload;
 }
 
-QJsonObject createLoginResponse(const QString &accessToken, const QString &refreshToken)
+QJsonObject createLoginResponse(const QString& accessToken, const QString& refreshToken)
 {
     QJsonObject response;
     response["access_token"] = accessToken;

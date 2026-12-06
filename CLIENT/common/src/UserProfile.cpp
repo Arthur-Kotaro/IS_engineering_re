@@ -50,19 +50,19 @@ QJsonObject UserProfile::toJson() const
     json["is_super_admin"] = isSuperAdmin;
 
     QJsonArray rolesArray;
-    for (const auto &r : roles)
+    for (const auto& r : roles)
         rolesArray.append(r);
     json["roles"] = rolesArray;
 
     QJsonArray roleCodesArray;
-    for (const auto &r : roleCodes)
+    for (const auto& r : roleCodes)
         roleCodesArray.append(r);
     json["role_codes"] = roleCodesArray;
 
     return json;
 }
 
-UserProfile UserProfile::fromJson(const QJsonObject &json)
+UserProfile UserProfile::fromJson(const QJsonObject& json)
 {
     UserProfile p;
     p.userId = json["user_id"].toInt();
@@ -90,13 +90,12 @@ UserProfile UserProfile::fromJson(const QJsonObject &json)
     p.createdAt = QDateTime::fromString(json["created_at"].toString(), Qt::ISODate);
     p.updatedAt = QDateTime::fromString(json["updated_at"].toString(), Qt::ISODate);
     p.lastLoginAt = QDateTime::fromString(json["last_login_at"].toString(), Qt::ISODate);
-    p.passwordUpdatedAt =
-        QDateTime::fromString(json["password_updated_at"].toString(), Qt::ISODate);
+    p.passwordUpdatedAt = QDateTime::fromString(json["password_updated_at"].toString(), Qt::ISODate);
     p.isSuperAdmin = json["is_super_admin"].toBool();
 
-    for (const auto &v : json["roles"].toArray())
+    for (const auto& v : json["roles"].toArray())
         p.roles.append(v.toString());
-    for (const auto &v : json["role_codes"].toArray())
+    for (const auto& v : json["role_codes"].toArray())
         p.roleCodes.append(v.toString());
 
     return p;

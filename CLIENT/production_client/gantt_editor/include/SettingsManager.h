@@ -1,12 +1,13 @@
 #ifndef SETTINGSMANAGER_H
 #define SETTINGSMANAGER_H
 
+#include "GlobalDefines.h"
+
+#include <QDate>
 #include <QObject>
 #include <QSettings>
 #include <QVariantList>
 #include <QVariantMap>
-#include <QDate>
-#include "GlobalDefines.h"
 
 class SettingsManager : public QObject
 {
@@ -20,7 +21,7 @@ class SettingsManager : public QObject
     Q_PROPERTY(bool showHolidays READ showHolidays WRITE setShowHolidays NOTIFY showHolidaysChanged)
 
 public:
-    explicit SettingsManager(QObject *parent = nullptr);
+    explicit SettingsManager(QObject* parent = nullptr);
 
     QString resourcesPath() const;
     void setResourcesPath(const QString& path);
@@ -69,13 +70,13 @@ private:
     struct Holiday
     {
         QString name;
-        int     startDay = 0;
-        int     startMonth = 0;
-        int     startYear = 0;
-        int     endDay = 0;
-        int     endMonth = 0;
-        int     endYear = 0;
-        bool    isYearly = false;
+        int startDay = 0;
+        int startMonth = 0;
+        int startYear = 0;
+        int endDay = 0;
+        int endMonth = 0;
+        int endYear = 0;
+        bool isYearly = false;
     };
 
     QSettings* m_settings;

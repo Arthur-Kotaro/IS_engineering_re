@@ -19,7 +19,7 @@ struct USERSERVICECLIENT_EXPORT ProjectRole
     QDateTime lastModified;
 
     QJsonObject toJson() const;
-    static ProjectRole fromJson(const QJsonObject &json);
+    static ProjectRole fromJson(const QJsonObject& json);
 };
 
 struct USERSERVICECLIENT_EXPORT UserInfo
@@ -32,7 +32,7 @@ struct USERSERVICECLIENT_EXPORT UserInfo
     QList<ProjectRole> projectRoles;
 
     QJsonObject toJson() const;
-    static UserInfo fromJson(const QJsonObject &json);
+    static UserInfo fromJson(const QJsonObject& json);
 };
 
 } // namespace UsersService

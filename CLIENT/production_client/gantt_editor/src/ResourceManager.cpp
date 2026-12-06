@@ -1,21 +1,25 @@
 #include "ResourceManager.h"
-#include <QFile>
-#include <QSaveFile>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonArray>
-#include <QDir>
+
 #include <QCoreApplication>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
 #include <QStandardPaths>
 
-ResourceManager::ResourceManager(QObject *parent) : QObject(parent)
+ResourceManager::ResourceManager(QObject* parent) : QObject(parent)
 {
     m_resourcesPath = getDefaultResourcesPath();
 }
 
-QString ResourceManager::resourcesPath() const { return m_resourcesPath; }
+QString ResourceManager::resourcesPath() const
+{
+    return m_resourcesPath;
+}
 
 void ResourceManager::setResourcesPath(const QString& path)
 {
@@ -149,8 +153,6 @@ QVariantMap ResourceManager::loadProjectFromFile(const QString& filePath)
     }
 
     QVariantMap projectData = doc.object().toVariantMap();
-    qDebug() << "Project loaded from:" << filePath
-             << "groups:" << projectData["groups"].toList().size()
-             << "tasks:" << projectData["tasks"].toList().size();
+    qDebug() << "Project loaded from:" << filePath << "groups:" << projectData["groups"].toList().size() << "tasks:" << projectData["tasks"].toList().size();
     return projectData;
 }

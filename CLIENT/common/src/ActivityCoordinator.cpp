@@ -1,13 +1,11 @@
 #include "ActivityCoordinator.h"
-#include <QLocalSocket>
+
+#include <QDebug>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QDebug>
+#include <QLocalSocket>
 
-ActivityCoordinator::ActivityCoordinator(QObject *parent)
-    : QObject(parent)
-    , m_server(new QLocalServer(this))
-    , m_lastActivity(QDateTime::currentDateTime())
+ActivityCoordinator::ActivityCoordinator(QObject* parent) : QObject(parent), m_server(new QLocalServer(this)), m_lastActivity(QDateTime::currentDateTime())
 {
     connect(m_server, &QLocalServer::newConnection, this, &ActivityCoordinator::onNewConnection);
 
@@ -24,7 +22,8 @@ ActivityCoordinator::~ActivityCoordinator()
 bool ActivityCoordinator::listen()
 {
     QLocalServer::removeServer(m_serverName);
-    if (!m_server->listen(m_serverName)) {
+    if (!m_server->listen(m_serverName))
+    {
         qWarning() << "[ActivityCoordinator] listen failed:" << m_server->errorString();
         return false;
     }
@@ -38,7 +37,8 @@ void ActivityCoordinator::stop()
 {
     m_timeoutTimer->stop();
     m_server->close();
-    for (auto* c : m_clients) {
+    for (auto* c : m_clients)
+    {
         c->disconnectFromServer();
         c->deleteLater();
     }
@@ -53,7 +53,8 @@ void ActivityCoordinator::notifyLocalActivity()
 
 void ActivityCoordinator::onNewConnection()
 {
-    while (m_server->hasPendingConnections()) {
+    while (m_server->hasPendingConnections())
+    {
         QLocalSocket* socket = m_server->nextPendingConnection();
         m_clients.append(socket);
         connect(socket, &QLocalSocket::disconnected, this, &ActivityCoordinator::onClientDisconnected);
@@ -66,7 +67,8 @@ void ActivityCoordinator::onNewConnection()
 void ActivityCoordinator::onClientDisconnected()
 {
     QLocalSocket* socket = qobject_cast<QLocalSocket*>(sender());
-    if (socket) {
+    if (socket)
+    {
         m_clients.removeAll(socket);
         socket->deleteLater();
     }
@@ -77,21 +79,26 @@ void ActivityCoordinator::onClientDisconnected()
 void ActivityCoordinator::onClientReadyRead()
 {
     QLocalSocket* socket = qobject_cast<QLocalSocket*>(sender());
-    if (!socket) return;
+    if (!socket)
+        return;
 
     QByteArray buffer = socket->readAll();
     int idx;
-    while ((idx = buffer.indexOf('\n')) >= 0) {
+    while ((idx = buffer.indexOf('\n')) >= 0)
+    {
         QByteArray line = buffer.left(idx);
         buffer.remove(0, idx + 1);
-        if (line.isEmpty()) continue;
+        if (line.isEmpty())
+            continue;
 
         QJsonDocument doc = QJsonDocument::fromJson(line);
-        if (!doc.isObject()) continue;
+        if (!doc.isObject())
+            continue;
         QJsonObject obj = doc.object();
         QString action = obj.value("action").toString();
 
-        if (action == "heartbeat") {
+        if (action == "heartbeat")
+        {
             notifyLocalActivity();
         }
     }
@@ -99,14 +106,15 @@ void ActivityCoordinator::onClientReadyRead()
 
 void ActivityCoordinator::checkTimeout()
 {
-    if (m_clients.isEmpty() && m_lastActivity.isValid()) {
+    if (m_clients.isEmpty() && m_lastActivity.isValid())
+    {
         // нет клиентов — но main сам может быть активен (notifyLocalActivity)
     }
     QDateTime now = QDateTime::currentDateTime();
     qint64 elapsedSec = m_lastActivity.secsTo(now);
-    if (elapsedSec >= m_timeoutMinutes * 60) {
-        qWarning() << "[ActivityCoordinator] session timeout:"
-                   << elapsedSec << "sec since last activity";
+    if (elapsedSec >= m_timeoutMinutes * 60)
+    {
+        qWarning() << "[ActivityCoordinator] session timeout:" << elapsedSec << "sec since last activity";
         m_timeoutTimer->stop();
         emit sessionTimeout();
     }

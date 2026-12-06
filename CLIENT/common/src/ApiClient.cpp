@@ -11,8 +11,7 @@
 namespace UsersService
 {
 
-ApiClient::ApiClient(QObject *parent)
-    : QObject(parent), m_nam(std::make_unique<QNetworkAccessManager>()), m_isOnline(false)
+ApiClient::ApiClient(QObject* parent) : QObject(parent), m_nam(std::make_unique<QNetworkAccessManager>()), m_isOnline(false)
 {
     QSslConfiguration sslConfig = QSslConfiguration::defaultConfiguration();
     sslConfig.setPeerVerifyMode(QSslSocket::VerifyNone);
@@ -21,14 +20,14 @@ ApiClient::ApiClient(QObject *parent)
 
 ApiClient::~ApiClient() {}
 
-void ApiClient::setServerUrl(const QString &host, int port)
+void ApiClient::setServerUrl(const QString& host, int port)
 {
     m_host = host;
     m_port = port;
     qDebug() << "ApiClient: Server set to" << m_host << ":" << m_port;
 }
 
-void ApiClient::setAuthToken(const QString &token)
+void ApiClient::setAuthToken(const QString& token)
 {
     m_authToken = token;
 }
@@ -38,7 +37,7 @@ void ApiClient::clearAuthToken()
     m_authToken.clear();
 }
 
-QUrl ApiClient::buildUrl(const QString &endpoint) const
+QUrl ApiClient::buildUrl(const QString& endpoint) const
 {
     if (endpoint.startsWith("http://") || endpoint.startsWith("https://"))
     {
@@ -49,8 +48,7 @@ QUrl ApiClient::buildUrl(const QString &endpoint) const
 
     if (!endpoint.startsWith("/api/v1/") && endpoint != "/")
     {
-        if (endpoint == "/login" || endpoint == "/refresh" || endpoint == "/logout" ||
-            endpoint == "/reset-password" || endpoint == "/password-expiry" ||
+        if (endpoint == "/login" || endpoint == "/refresh" || endpoint == "/logout" || endpoint == "/reset-password" || endpoint == "/password-expiry" ||
             endpoint == "/change-password")
         {
             normalizedEndpoint = "/api/v1/auth" + endpoint;
@@ -66,7 +64,7 @@ QUrl ApiClient::buildUrl(const QString &endpoint) const
     return QUrl(urlStr);
 }
 
-void ApiClient::executeRequest(const PendingRequest &req)
+void ApiClient::executeRequest(const PendingRequest& req)
 {
     QUrl url = buildUrl(req.endpoint);
     QNetworkRequest request(url);
@@ -76,10 +74,11 @@ void ApiClient::executeRequest(const PendingRequest &req)
         request.setRawHeader("Authorization", "Bearer " + m_authToken.toUtf8());
     }
 
-    QNetworkReply *reply = nullptr;
+    QNetworkReply* reply = nullptr;
     ApiCallback callback = req.callback;
 
-    switch (req.method) {
+    switch (req.method)
+    {
     case PendingRequest::Get:
         qDebug() << "GET request to:" << url.toString();
         reply = m_nam->get(request);
@@ -100,45 +99,60 @@ void ApiClient::executeRequest(const PendingRequest &req)
         break;
     }
 
-    connect(reply, &QNetworkReply::finished, this,
-            [this, reply, callback, req]() { processReply(reply, callback); });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, callback, req]() { processReply(reply, callback); });
 }
 
-void ApiClient::enqueueAfterRefresh(const PendingRequest &req)
+void ApiClient::enqueueAfterRefresh(const PendingRequest& req)
 {
     m_pendingAfterRefresh.enqueue(req);
     qDebug() << "ApiClient: request queued after refresh, queue size =" << m_pendingAfterRefresh.size();
 }
 
-void ApiClient::get(const QString &endpoint, ApiCallback callback)
+void ApiClient::get(const QString& endpoint, ApiCallback callback)
 {
     PendingRequest req{PendingRequest::Get, endpoint, {}, callback};
-    if (m_refreshing) { enqueueAfterRefresh(req); return; }
+    if (m_refreshing)
+    {
+        enqueueAfterRefresh(req);
+        return;
+    }
     executeRequest(req);
 }
 
-void ApiClient::post(const QString &endpoint, const QJsonObject &data, ApiCallback callback)
+void ApiClient::post(const QString& endpoint, const QJsonObject& data, ApiCallback callback)
 {
     PendingRequest req{PendingRequest::Post, endpoint, data, callback};
-    if (m_refreshing) { enqueueAfterRefresh(req); return; }
+    if (m_refreshing)
+    {
+        enqueueAfterRefresh(req);
+        return;
+    }
     executeRequest(req);
 }
 
-void ApiClient::put(const QString &endpoint, const QJsonObject &data, ApiCallback callback)
+void ApiClient::put(const QString& endpoint, const QJsonObject& data, ApiCallback callback)
 {
     PendingRequest req{PendingRequest::Put, endpoint, data, callback};
-    if (m_refreshing) { enqueueAfterRefresh(req); return; }
+    if (m_refreshing)
+    {
+        enqueueAfterRefresh(req);
+        return;
+    }
     executeRequest(req);
 }
 
-void ApiClient::del(const QString &endpoint, ApiCallback callback)
+void ApiClient::del(const QString& endpoint, ApiCallback callback)
 {
     PendingRequest req{PendingRequest::Del, endpoint, {}, callback};
-    if (m_refreshing) { enqueueAfterRefresh(req); return; }
+    if (m_refreshing)
+    {
+        enqueueAfterRefresh(req);
+        return;
+    }
     executeRequest(req);
 }
 
-void ApiClient::processReply(QNetworkReply *reply, ApiCallback callback)
+void ApiClient::processReply(QNetworkReply* reply, ApiCallback callback)
 {
     ApiResponse response;
     response.success = false;
@@ -151,22 +165,26 @@ void ApiClient::processReply(QNetworkReply *reply, ApiCallback callback)
     qDebug() << "Response data:" << responseData;
 
     // Обработка 401 Token expired → refresh
-    if (response.httpCode == 401) {
+    if (response.httpCode == 401)
+    {
         QJsonDocument errDoc = QJsonDocument::fromJson(responseData);
         QString detail = errDoc.object().value("detail").toString();
         qDebug() << "ApiClient: 401 detail =" << detail;
 
-        if (detail == "Token expired" && m_onTokenExpired) {
+        if (detail == "Token expired" && m_onTokenExpired)
+        {
             // Спрашиваем refresh. Если запрошен — ставим запрос в очередь.
             bool refreshRequested = m_onTokenExpired();
-            if (refreshRequested) {
+            if (refreshRequested)
+            {
                 // Восстанавливаем параметры запроса из reply (для повтора)
-                // Для простоты: повторяем через сохранённые поля в PendingRequest — см. get/post/put/del
-                // Здесь мы не знаем method/endpoint (это внутри lambda). Поэтому используем
-                // сохранённый в замыкании req — но его нет в processReply.
-                // Решение: сохраняем в reply property "pendingRequest". См. executeRequest.
+                // Для простоты: повторяем через сохранённые поля в PendingRequest — см.
+                // get/post/put/del Здесь мы не знаем method/endpoint (это внутри lambda). Поэтому
+                // используем сохранённый в замыкании req — но его нет в processReply. Решение:
+                // сохраняем в reply property "pendingRequest". См. executeRequest.
                 QVariant v = reply->property("pendingRequest");
-                if (v.isValid()) {
+                if (v.isValid())
+                {
                     PendingRequest req = v.value<PendingRequest>();
                     enqueueAfterRefresh(req);
                     m_refreshing = true;
@@ -257,7 +275,8 @@ void ApiClient::onTokenRefreshed()
 {
     qDebug() << "ApiClient: token refreshed, resuming queue (size =" << m_pendingAfterRefresh.size() << ")";
     m_refreshing = false;
-    while (!m_pendingAfterRefresh.isEmpty()) {
+    while (!m_pendingAfterRefresh.isEmpty())
+    {
         PendingRequest req = m_pendingAfterRefresh.dequeue();
         executeRequest(req);
     }

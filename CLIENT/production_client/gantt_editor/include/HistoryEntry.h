@@ -1,9 +1,9 @@
 #ifndef HISTORYENTRY_H
 #define HISTORYENTRY_H
 
-#include <QObject>
 #include <QDate>
 #include <QDateTime>
+#include <QObject>
 
 class HistoryEntry : public QObject
 {
@@ -16,9 +16,8 @@ class HistoryEntry : public QObject
     Q_PROPERTY(QDateTime timestamp READ timestamp WRITE setTimestamp NOTIFY timestampChanged)
 
 public:
-    explicit HistoryEntry(QObject *parent = nullptr);
-    HistoryEntry(const QString& taskId, const QDate& oldStart, const QDate& oldEnd,
-                 const QDate& newStart, const QDate& newEnd, QObject *parent = nullptr);
+    explicit HistoryEntry(QObject* parent = nullptr);
+    HistoryEntry(const QString& taskId, const QDate& oldStart, const QDate& oldEnd, const QDate& newStart, const QDate& newEnd, QObject* parent = nullptr);
 
     QString taskId() const;
     void setTaskId(const QString& id);

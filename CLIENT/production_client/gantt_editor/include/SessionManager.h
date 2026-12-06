@@ -1,11 +1,11 @@
 #ifndef SESSIONMANAGER_H
 #define SESSIONMANAGER_H
 
-#include <QObject>
 #include <QHash>
-#include <QString>
-#include <QQmlApplicationEngine>
+#include <QObject>
 #include <QPointer>
+#include <QQmlApplicationEngine>
+#include <QString>
 
 class ProjectController;
 
@@ -13,7 +13,7 @@ class SessionManager : public QObject
 {
     Q_OBJECT
 public:
-    explicit SessionManager(QObject *parent = nullptr);
+    explicit SessionManager(QObject* parent = nullptr);
     ~SessionManager();
 
     void registerMasterSession(QQmlApplicationEngine* engine, ProjectController* controller);
@@ -28,7 +28,8 @@ signals:
     void localGraphSaved(const QString& taskId, const QString& filePath);
 
 private:
-    struct LocalSession {
+    struct LocalSession
+    {
         QQmlApplicationEngine* engine = nullptr;
         ProjectController* controller = nullptr;
         QObject* window = nullptr;

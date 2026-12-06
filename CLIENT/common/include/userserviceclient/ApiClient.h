@@ -24,35 +24,38 @@ struct USERSERVICECLIENT_EXPORT ApiResponse
     QString errorType;
 };
 
-using ApiCallback = std::function<void(const ApiResponse &)>;
+using ApiCallback = std::function<void(const ApiResponse&)>;
 
 class USERSERVICECLIENT_EXPORT ApiClient : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool isOnline READ isOnline NOTIFY onlineStatusChanged)
 
-  public:
-    explicit ApiClient(QObject *parent = nullptr);
+public:
+    explicit ApiClient(QObject* parent = nullptr);
     virtual ~ApiClient();
 
-    virtual void setServerUrl(const QString &host, int port);
-    virtual void setAuthToken(const QString &token);
+    virtual void setServerUrl(const QString& host, int port);
+    virtual void setAuthToken(const QString& token);
     virtual void clearAuthToken();
     virtual bool isOnline() const
     {
         return m_isOnline;
     }
 
-    virtual void get(const QString &endpoint, ApiCallback callback);
-    virtual void post(const QString &endpoint, const QJsonObject &data, ApiCallback callback);
-    virtual void put(const QString &endpoint, const QJsonObject &data, ApiCallback callback);
-    virtual void del(const QString &endpoint, ApiCallback callback);
+    virtual void get(const QString& endpoint, ApiCallback callback);
+    virtual void post(const QString& endpoint, const QJsonObject& data, ApiCallback callback);
+    virtual void put(const QString& endpoint, const QJsonObject& data, ApiCallback callback);
+    virtual void del(const QString& endpoint, ApiCallback callback);
 
     // Callback для refresh токена. Устанавливается из AuthService.
     // Вызывается при 401 + "Token expired". Возвращает true, если refresh
     // запрошен (запрос будет повторён после tokenRefreshed()).
     using TokenExpiredHandler = std::function<bool()>;
-    void setOnTokenExpired(TokenExpiredHandler handler) { m_onTokenExpired = std::move(handler); }
+    void setOnTokenExpired(TokenExpiredHandler handler)
+    {
+        m_onTokenExpired = std::move(handler);
+    }
 
     // Вызывается AuthService после успешного refresh — повторяет очередь.
     void onTokenRefreshed();
@@ -60,27 +63,34 @@ class USERSERVICECLIENT_EXPORT ApiClient : public QObject
     // Вызывается AuthService при неудачном refresh — очищает очередь, эмитит tokenExpired.
     void onTokenRefreshFailed();
 
-  signals:
+signals:
     void onlineStatusChanged(bool isOnline);
     void tokenExpired();
 
-  private:
-    QUrl buildUrl(const QString &endpoint) const;
-    void processReply(QNetworkReply *reply, ApiCallback callback);
+private:
+    QUrl buildUrl(const QString& endpoint) const;
+    void processReply(QNetworkReply* reply, ApiCallback callback);
     void setupSslConfiguration();
     void checkConnectivity();
 
     // Повтор запроса после refresh
-    struct PendingRequest {
-        enum Method { Get, Post, Put, Del } method;
+    struct PendingRequest
+    {
+        enum Method
+        {
+            Get,
+            Post,
+            Put,
+            Del
+        } method;
         QString endpoint;
         QJsonObject data;
         ApiCallback callback;
     };
-    void executeRequest(const PendingRequest &req);
-    void enqueueAfterRefresh(const PendingRequest &req);
+    void executeRequest(const PendingRequest& req);
+    void enqueueAfterRefresh(const PendingRequest& req);
 
-  protected:
+protected:
     bool m_isOnline = false;
     QString m_authToken;
     QString m_host;

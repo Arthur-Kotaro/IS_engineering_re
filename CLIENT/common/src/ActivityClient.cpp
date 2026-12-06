@@ -1,14 +1,12 @@
 #include "ActivityClient.h"
+
+#include <QCoreApplication>
+#include <QDebug>
+#include <QEvent>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QDebug>
-#include <QCoreApplication>
-#include <QEvent>
 
-ActivityClient::ActivityClient(QObject *parent)
-    : QObject(parent)
-    , m_socket(new QLocalSocket(this))
-    , m_lastActivity(QDateTime::currentDateTime())
+ActivityClient::ActivityClient(QObject* parent) : QObject(parent), m_socket(new QLocalSocket(this)), m_lastActivity(QDateTime::currentDateTime())
 {
     m_heartbeatTimer = new QTimer(this);
     m_heartbeatTimer->setInterval(30 * 1000);
@@ -33,9 +31,11 @@ void ActivityClient::start()
     m_socket->connectToServer(m_serverName);
     m_heartbeatTimer->start();
 
-    if (!m_eventFilterInstalled) {
+    if (!m_eventFilterInstalled)
+    {
         QCoreApplication* app = QCoreApplication::instance();
-        if (app) {
+        if (app)
+        {
             app->installEventFilter(this);
             m_eventFilterInstalled = true;
             qDebug() << "[ActivityClient] eventFilter installed";
@@ -45,9 +45,11 @@ void ActivityClient::start()
 
 void ActivityClient::stop()
 {
-    if (m_eventFilterInstalled) {
+    if (m_eventFilterInstalled)
+    {
         QCoreApplication* app = QCoreApplication::instance();
-        if (app) {
+        if (app)
+        {
             app->removeEventFilter(this);
         }
         m_eventFilterInstalled = false;
@@ -63,10 +65,11 @@ void ActivityClient::notifyActivity()
     m_activityPending = true;
 }
 
-bool ActivityClient::eventFilter(QObject *obj, QEvent *event)
+bool ActivityClient::eventFilter(QObject* obj, QEvent* event)
 {
     Q_UNUSED(obj)
-    switch (event->type()) {
+    switch (event->type())
+    {
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonDblClick:
     case QEvent::KeyPress:
@@ -91,7 +94,8 @@ void ActivityClient::onDisconnected()
 {
     qDebug() << "[ActivityClient] disconnected from coordinator";
     emit disconnectedFromCoordinator();
-    if (m_heartbeatTimer->isActive()) {
+    if (m_heartbeatTimer->isActive())
+    {
         m_reconnectTimer->start(5000);
     }
 }
@@ -100,15 +104,18 @@ void ActivityClient::onError(QLocalSocket::LocalSocketError err)
 {
     Q_UNUSED(err)
     qDebug() << "[ActivityClient] socket error:" << m_socket->errorString();
-    if (m_heartbeatTimer->isActive()) {
+    if (m_heartbeatTimer->isActive())
+    {
         m_reconnectTimer->start(5000);
     }
 }
 
 void ActivityClient::sendHeartbeat()
 {
-    if (m_socket->state() != QLocalSocket::ConnectedState) return;
-    if (!m_activityPending) return;
+    if (m_socket->state() != QLocalSocket::ConnectedState)
+        return;
+    if (!m_activityPending)
+        return;
 
     QJsonObject obj;
     obj["action"] = "heartbeat";
@@ -121,7 +128,8 @@ void ActivityClient::sendHeartbeat()
 
 void ActivityClient::tryReconnect()
 {
-    if (m_socket->state() == QLocalSocket::UnconnectedState) {
+    if (m_socket->state() == QLocalSocket::UnconnectedState)
+    {
         qDebug() << "[ActivityClient] reconnecting to coordinator";
         m_socket->connectToServer(m_serverName);
     }

@@ -9,7 +9,7 @@ using namespace UsersService;
 
 class TokenManagerTest : public ::testing::Test
 {
-  protected:
+protected:
     void SetUp() override
     {
         tokenManager = std::make_unique<TokenManager>();

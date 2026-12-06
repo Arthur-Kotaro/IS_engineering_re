@@ -1,10 +1,12 @@
 #include "ProjectSerializer.h"
+
 #include "ProjectData.h"
 #include "ProjectValidator.h"
-#include <QDebug>
-#include <QDate>
 
-ProjectSerializer::ProjectSerializer(QObject *parent) : QObject(parent) {}
+#include <QDate>
+#include <QDebug>
+
+ProjectSerializer::ProjectSerializer(QObject* parent) : QObject(parent) {}
 
 QVariantMap ProjectSerializer::toJson(const ProjectData* project) const
 {
@@ -29,7 +31,8 @@ QVariantMap ProjectSerializer::toJson(const ProjectData* project) const
 
     QVariantList groups;
     auto groupModel = project->get_groupModel();
-    for (int i = 0; i < groupModel->rowCount(); ++i) {
+    for (int i = 0; i < groupModel->rowCount(); ++i)
+    {
         QVariantMap group;
         QModelIndex idx = groupModel->index(i);
         group["id"] = idx.data(Qt::UserRole + 1).toString();
@@ -41,7 +44,8 @@ QVariantMap ProjectSerializer::toJson(const ProjectData* project) const
 
     QVariantList tasks;
     auto taskModel = project->get_taskModel();
-    for (int i = 0; i < taskModel->rowCount(); ++i) {
+    for (int i = 0; i < taskModel->rowCount(); ++i)
+    {
         QVariantMap task = taskModel->getTask(taskModel->index(i).data(GanttDefines::IdRole).toString());
 
         // Явно конвертируем даты в строки, чтобы избежать невалидных QDate в JSON
@@ -50,17 +54,25 @@ QVariantMap ProjectSerializer::toJson(const ProjectData* project) const
         QDate forecastStart = task["forecastStart"].toDate();
         QDate forecastEnd = task["forecastEnd"].toDate();
 
-        if (startDate.isValid()) task["startDate"] = startDate.toString("dd.MM.yyyy");
-        else task.remove("startDate");
+        if (startDate.isValid())
+            task["startDate"] = startDate.toString("dd.MM.yyyy");
+        else
+            task.remove("startDate");
 
-        if (endDate.isValid()) task["endDate"] = endDate.toString("dd.MM.yyyy");
-        else task.remove("endDate");
+        if (endDate.isValid())
+            task["endDate"] = endDate.toString("dd.MM.yyyy");
+        else
+            task.remove("endDate");
 
-        if (forecastStart.isValid()) task["forecastStart"] = forecastStart.toString("dd.MM.yyyy");
-        else task.remove("forecastStart");
+        if (forecastStart.isValid())
+            task["forecastStart"] = forecastStart.toString("dd.MM.yyyy");
+        else
+            task.remove("forecastStart");
 
-        if (forecastEnd.isValid()) task["forecastEnd"] = forecastEnd.toString("dd.MM.yyyy");
-        else task.remove("forecastEnd");
+        if (forecastEnd.isValid())
+            task["forecastEnd"] = forecastEnd.toString("dd.MM.yyyy");
+        else
+            task.remove("forecastEnd");
 
         tasks.append(task);
     }
@@ -75,11 +87,15 @@ QVariantMap ProjectSerializer::toJson(const ProjectData* project) const
         QDate plannedDate = ms["plannedDate"].toDate();
         QDate actualDate = ms["actualDate"].toDate();
 
-        if (plannedDate.isValid()) ms["plannedDate"] = plannedDate.toString("dd.MM.yyyy");
-        else ms.remove("plannedDate");
+        if (plannedDate.isValid())
+            ms["plannedDate"] = plannedDate.toString("dd.MM.yyyy");
+        else
+            ms.remove("plannedDate");
 
-        if (actualDate.isValid()) ms["actualDate"] = actualDate.toString("dd.MM.yyyy");
-        else ms.remove("actualDate");
+        if (actualDate.isValid())
+            ms["actualDate"] = actualDate.toString("dd.MM.yyyy");
+        else
+            ms.remove("actualDate");
 
         milestones.append(ms);
     }
@@ -87,7 +103,8 @@ QVariantMap ProjectSerializer::toJson(const ProjectData* project) const
 
     QVariantList dependencies;
     auto depModel = project->get_dependencyModel();
-    for (int i = 0; i < depModel->rowCount(); ++i) {
+    for (int i = 0; i < depModel->rowCount(); ++i)
+    {
         QModelIndex idx = depModel->index(i);
         QVariantMap dep;
         dep["id"] = idx.data(Qt::UserRole + 1).toString();
@@ -112,14 +129,14 @@ bool ProjectSerializer::fromJson(ProjectData* project, const QVariantMap& json, 
     validationErrors.clear();
 
     project->clear();
-    
+
     // Устанавливаем базовые свойства (используя публичные сеттеры ProjectData)
     project->set_ProjectName(json["projectName"].toString());
     project->set_ProjectType(json["projectType"].toString());
     project->set_StartDate(QDate::fromString(json["startDate"].toString(), "dd.MM.yyyy"));
     project->set_CreationDateTime(QDateTime::fromString(json["creationDateTime"].toString(), "dd.MM.yyyy hh:mm:ss"));
     project->set_LastModifiedDateTime(QDateTime::fromString(json["lastModifiedDateTime"].toString(), "dd.MM.yyyy hh:mm:ss"));
-    
+
     project->set_GraphKind(GanttDefines::stringToGraphKind(json["graphKind"].toString()));
     project->set_LinkedTargetStart(QDate::fromString(json["linkedTargetStart"].toString(), "dd.MM.yyyy"));
     project->set_LinkedTargetEnd(QDate::fromString(json["linkedTargetEnd"].toString(), "dd.MM.yyyy"));
@@ -132,15 +149,18 @@ bool ProjectSerializer::fromJson(ProjectData* project, const QVariantMap& json, 
     auto depModel = project->get_dependencyModel();
 
     // Группы (только для МГ)
-    if (project->get_graphKind() == GanttDefines::GraphKind::Master) {
-        for (const auto& g : json["groups"].toList()) {
+    if (project->get_graphKind() == GanttDefines::GraphKind::Master)
+    {
+        for (const auto& g : json["groups"].toList())
+        {
             QVariantMap groupMap = g.toMap();
             groupModel->addGroupWithId(groupMap["id"].toString(), groupMap["name"].toString());
         }
     }
 
     // Задачи
-    for (const auto& t : json["tasks"].toList()) {
+    for (const auto& t : json["tasks"].toList())
+    {
         QVariantMap taskMap = t.toMap();
         QDate startDate = QDate::fromString(taskMap["startDate"].toString(), "dd.MM.yyyy");
         QDate endDate = QDate::fromString(taskMap["endDate"].toString(), "dd.MM.yyyy");
@@ -151,10 +171,14 @@ bool ProjectSerializer::fromJson(ProjectData* project, const QVariantMap& json, 
         int progressTotal = taskMap.contains("progressTotal") ? taskMap["progressTotal"].toInt() : -1;
         GanttDefines::LocalGraphState lgs = GanttDefines::LocalGraphState::NotRequired;
         QVariant lgsVal = taskMap["localGraphState"];
-        if (lgsVal.typeId() == QMetaType::Int || lgsVal.canConvert<int>()) {
+        if (lgsVal.typeId() == QMetaType::Int || lgsVal.canConvert<int>())
+        {
             int val = lgsVal.toInt();
-            if (val >= 0 && val <= 3) lgs = static_cast<GanttDefines::LocalGraphState>(val);
-        } else if (lgsVal.typeId() == QMetaType::QString) {
+            if (val >= 0 && val <= 3)
+                lgs = static_cast<GanttDefines::LocalGraphState>(val);
+        }
+        else if (lgsVal.typeId() == QMetaType::QString)
+        {
             lgs = GanttDefines::stringToLocalGraphState(lgsVal.toString());
         }
 
@@ -162,8 +186,10 @@ bool ProjectSerializer::fromJson(ProjectData* project, const QVariantMap& json, 
         QString groupId = taskMap["groupId"].toString();
 
         // Fallback для groupId (если группы нет — создаем "Без группы")
-        if (project->get_graphKind() == GanttDefines::GraphKind::Master && !groupId.isEmpty()) {
-            if (groupModel->getGroupIds().indexOf(groupId) < 0) {
+        if (project->get_graphKind() == GanttDefines::GraphKind::Master && !groupId.isEmpty())
+        {
+            if (groupModel->getGroupIds().indexOf(groupId) < 0)
+            {
                 QString fallbackId = "fallback-group";
                 if (groupModel->getGroupIds().indexOf(fallbackId) < 0)
                     groupModel->addGroupWithId(fallbackId, "Без группы");
@@ -171,13 +197,24 @@ bool ProjectSerializer::fromJson(ProjectData* project, const QVariantMap& json, 
             }
         }
 
-        taskModel->addTaskWithId(taskId, groupId, taskMap["title"].toString(), taskMap["responsible"].toString(),
-                                 startDate, endDate, forecastStart, forecastEnd, status, progressCurrent, progressTotal, static_cast<int>(lgs));
+        taskModel->addTaskWithId(taskId,
+                                 groupId,
+                                 taskMap["title"].toString(),
+                                 taskMap["responsible"].toString(),
+                                 startDate,
+                                 endDate,
+                                 forecastStart,
+                                 forecastEnd,
+                                 status,
+                                 progressCurrent,
+                                 progressTotal,
+                                 static_cast<int>(lgs));
 
         if (!taskMap["comment"].toString().isEmpty())
             taskModel->setTaskComment(taskId, taskMap["comment"].toString());
 
-        for (const auto& dh : taskMap["dateHistory"].toList()) {
+        for (const auto& dh : taskMap["dateHistory"].toList())
+        {
             QVariantMap dates = dh.toMap();
             QDate oldStart = QDate::fromString(dates["start"].toString(), "dd.MM.yyyy");
             QDate oldEnd = QDate::fromString(dates["end"].toString(), "dd.MM.yyyy");
@@ -201,23 +238,28 @@ bool ProjectSerializer::fromJson(ProjectData* project, const QVariantMap& json, 
             msModel->addMilestone(msMap["abbreviation"].toString(), msMap["fullName"].toString(), plannedDate);
             int lastIdx = msModel->rowCount() - 1;
             QString msId = msModel->data(msModel->index(lastIdx), Qt::UserRole + 1).toString();
-            if (msMap["status"].toInt() == 1) msModel->setMilestoneCompleted(msId);
+            if (msMap["status"].toInt() == 1)
+                msModel->setMilestoneCompleted(msId);
             QVariantList history = msMap["rescheduleHistory"].toList();
-            if (!history.isEmpty()) msModel->setRescheduleHistory(msId, history);
+            if (!history.isEmpty())
+                msModel->setRescheduleHistory(msId, history);
         }
     }
 
     // Зависимости
-    for (const auto& d : json["dependencies"].toList()) {
+    for (const auto& d : json["dependencies"].toList())
+    {
         QVariantMap depMap = d.toMap();
         QString predId = depMap["predecessorId"].toString();
         QString succId = depMap["successorId"].toString();
         QVariantMap predTask = taskModel->getTask(predId);
         QVariantMap succTask = taskModel->getTask(succId);
-        if (predTask.isEmpty() || succTask.isEmpty()) continue;
+        if (predTask.isEmpty() || succTask.isEmpty())
+            continue;
         bool predHasDates = predTask["startDate"].toDate().isValid() && predTask["endDate"].toDate().isValid();
         bool succHasDates = succTask["startDate"].toDate().isValid() && succTask["endDate"].toDate().isValid();
-        if (!predHasDates && succHasDates) continue; // Пропускаем некорректные
+        if (!predHasDates && succHasDates)
+            continue; // Пропускаем некорректные
         depModel->addDependency(predId, succId);
     }
 

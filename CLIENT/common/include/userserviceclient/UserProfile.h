@@ -62,14 +62,14 @@ struct USERSERVICECLIENT_EXPORT UserProfile
     bool isSuperAdmin = false;
 
     QJsonObject toJson() const;
-    static UserProfile fromJson(const QJsonObject &json);
+    static UserProfile fromJson(const QJsonObject& json);
 
     QString fullName() const;
     bool isActive() const
     {
         return status == "active" && !isBlocked && !isDeleted;
     }
-    bool hasRole(const QString &roleCode) const
+    bool hasRole(const QString& roleCode) const
     {
         return roleCodes.contains(roleCode);
     }

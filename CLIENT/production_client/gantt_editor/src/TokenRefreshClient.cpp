@@ -1,12 +1,10 @@
 #include "TokenRefreshClient.h"
+
+#include <QDebug>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QDebug>
 
-TokenRefreshClient::TokenRefreshClient(QObject *parent)
-    : QObject(parent)
-    , m_socket(new QLocalSocket(this))
-    , m_reconnectTimer(new QTimer(this))
+TokenRefreshClient::TokenRefreshClient(QObject* parent) : QObject(parent), m_socket(new QLocalSocket(this)), m_reconnectTimer(new QTimer(this))
 {
     m_reconnectTimer->setSingleShot(true);
     connect(m_reconnectTimer, &QTimer::timeout, this, &TokenRefreshClient::tryReconnect);
@@ -35,13 +33,15 @@ bool TokenRefreshClient::requestRefresh()
     qDebug() << "[TokenRefreshClient] requestRefresh, socket state =" << m_socket->state();
     m_pendingRefresh = true;
 
-    if (isConnected()) {
+    if (isConnected())
+    {
         sendRequest();
         return true;
     }
 
     // Не подключены — пробуем подключиться, запрос отправим в onConnected
-    if (m_socket->state() == QLocalSocket::UnconnectedState) {
+    if (m_socket->state() == QLocalSocket::UnconnectedState)
+    {
         m_socket->connectToServer(m_serverName);
     }
     // Если Connecting — ждём onConnected
@@ -51,7 +51,8 @@ bool TokenRefreshClient::requestRefresh()
 void TokenRefreshClient::onConnected()
 {
     qDebug() << "[TokenRefreshClient] connected to server";
-    if (m_pendingRefresh) {
+    if (m_pendingRefresh)
+    {
         sendRequest();
     }
 }
@@ -59,7 +60,8 @@ void TokenRefreshClient::onConnected()
 void TokenRefreshClient::onDisconnected()
 {
     qDebug() << "[TokenRefreshClient] disconnected";
-    if (m_pendingRefresh) {
+    if (m_pendingRefresh)
+    {
         // Не удалось — повтор через 1 сек
         m_reconnectTimer->start(1000);
     }
@@ -69,7 +71,8 @@ void TokenRefreshClient::onReadyRead()
 {
     m_buffer += m_socket->readAll();
     int idx;
-    while ((idx = m_buffer.indexOf('\n')) >= 0) {
+    while ((idx = m_buffer.indexOf('\n')) >= 0)
+    {
         QByteArray line = m_buffer.left(idx);
         m_buffer.remove(0, idx + 1);
         if (!line.isEmpty())
@@ -81,15 +84,18 @@ void TokenRefreshClient::onError(QLocalSocket::LocalSocketError err)
 {
     Q_UNUSED(err)
     qDebug() << "[TokenRefreshClient] socket error:" << m_socket->errorString();
-    if (m_pendingRefresh) {
+    if (m_pendingRefresh)
+    {
         m_reconnectTimer->start(1000);
     }
 }
 
 void TokenRefreshClient::tryReconnect()
 {
-    if (!m_pendingRefresh) return;
-    if (m_socket->state() == QLocalSocket::UnconnectedState) {
+    if (!m_pendingRefresh)
+        return;
+    if (m_socket->state() == QLocalSocket::UnconnectedState)
+    {
         m_socket->connectToServer(m_serverName);
     }
 }
@@ -107,19 +113,23 @@ void TokenRefreshClient::sendRequest()
 void TokenRefreshClient::processLine(const QByteArray& line)
 {
     QJsonDocument doc = QJsonDocument::fromJson(line);
-    if (!doc.isObject()) {
+    if (!doc.isObject())
+    {
         qDebug() << "[TokenRefreshClient] invalid JSON:" << line;
         return;
     }
     QJsonObject obj = doc.object();
     QString action = obj.value("action").toString();
 
-    if (action == "token") {
+    if (action == "token")
+    {
         QString token = obj.value("token").toString();
         qDebug() << "[TokenRefreshClient] got new token, length =" << token.length();
         m_pendingRefresh = false;
         emit tokenRefreshed(token);
-    } else if (action == "error") {
+    }
+    else if (action == "error")
+    {
         QString msg = obj.value("message").toString();
         qDebug() << "[TokenRefreshClient] refresh failed:" << msg;
         m_pendingRefresh = false;

@@ -1,9 +1,9 @@
 #ifndef RESOURCEMANAGER_H
 #define RESOURCEMANAGER_H
 
+#include <QList>
 #include <QObject>
 #include <QVariantMap>
-#include <QList>
 
 class ResourceManager : public QObject
 {
@@ -11,7 +11,7 @@ class ResourceManager : public QObject
     Q_PROPERTY(QString resourcesPath READ resourcesPath WRITE setResourcesPath NOTIFY resourcesPathChanged)
 
 public:
-    explicit ResourceManager(QObject *parent = nullptr);
+    explicit ResourceManager(QObject* parent = nullptr);
 
     QString resourcesPath() const;
     void setResourcesPath(const QString& path);

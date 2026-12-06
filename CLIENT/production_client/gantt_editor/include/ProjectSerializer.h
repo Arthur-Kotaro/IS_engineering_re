@@ -2,8 +2,8 @@
 #define PROJECTSERIALIZER_H
 
 #include <QObject>
-#include <QVariantMap>
 #include <QStringList>
+#include <QVariantMap>
 
 class ProjectData;
 
@@ -11,7 +11,7 @@ class ProjectSerializer : public QObject
 {
     Q_OBJECT
 public:
-    explicit ProjectSerializer(QObject *parent = nullptr);
+    explicit ProjectSerializer(QObject* parent = nullptr);
 
     // Сериализация в JSON (QVariantMap)
     QVariantMap toJson(const ProjectData* project) const;

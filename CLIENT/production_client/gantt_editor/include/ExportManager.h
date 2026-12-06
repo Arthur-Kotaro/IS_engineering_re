@@ -1,13 +1,13 @@
 #ifndef EXPORTMANAGER_H
 #define EXPORTMANAGER_H
 
-#include <QObject>
-#include <QString>
+#include <QByteArray>
 #include <QDate>
 #include <QImage>
-#include <QByteArray>
-#include <QVariantMap>
+#include <QObject>
 #include <QProcess>
+#include <QString>
+#include <QVariantMap>
 
 class ProjectData;
 class QQuickWindow;
@@ -17,7 +17,7 @@ class ExportManager : public QObject
     Q_OBJECT
 
 public:
-    explicit ExportManager(QObject *parent = nullptr);
+    explicit ExportManager(QObject* parent = nullptr);
     ~ExportManager() override;
 
     void setMainWindow(QQuickWindow* window);

@@ -10,10 +10,9 @@ namespace TestHelpers
 {
 
 // Генерация JWT токена для тестов (только для тестирования, не для продакшена!)
-inline QString generateTestJwtToken(const QJsonObject &payload)
+inline QString generateTestJwtToken(const QJsonObject& payload)
 {
-    QByteArray header =
-        QJsonDocument(QJsonObject{{"alg", "HS256"}, {"typ", "JWT"}}).toJson(QJsonDocument::Compact);
+    QByteArray header = QJsonDocument(QJsonObject{{"alg", "HS256"}, {"typ", "JWT"}}).toJson(QJsonDocument::Compact);
     QByteArray payloadBytes = QJsonDocument(payload).toJson(QJsonDocument::Compact);
 
     QString token = header.toBase64() + "." + payloadBytes.toBase64() + ".signature";
@@ -49,7 +48,7 @@ inline QJsonObject createTestUserPayload()
 }
 
 // Создание ответа сервера для тестов
-inline QJsonObject createLoginResponse(const QString &accessToken, const QString &refreshToken)
+inline QJsonObject createLoginResponse(const QString& accessToken, const QString& refreshToken)
 {
     QJsonObject response;
     response["access_token"] = accessToken;
