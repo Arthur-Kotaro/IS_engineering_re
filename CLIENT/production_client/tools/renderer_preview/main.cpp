@@ -9,7 +9,7 @@
 #include <QQuickItem>
 #include <QTimer>
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
     app.setOrganizationName("Engineering");
@@ -20,17 +20,16 @@ int main(int argc, char *argv[])
     PreviewBridge previewBridge(&engine);
     engine.rootContext()->setContextProperty("previewBridge", &previewBridge);
 
-    QStringList qmlPaths = {
-        QCoreApplication::applicationDirPath() + "/PreviewWindow.qml",
-        QCoreApplication::applicationDirPath() + "/../tools/renderer_preview/PreviewWindow.qml",
-        QCoreApplication::applicationDirPath() + "/../../tools/renderer_preview/PreviewWindow.qml",
-        QDir::currentPath() + "/PreviewWindow.qml",
-        QDir::currentPath() + "/../tools/renderer_preview/PreviewWindow.qml",
-        "/home/kotaro/code/IS_RE_engineering/CLIENT/production_client/tools/renderer_preview/"
-        "PreviewWindow.qml"};
+    QStringList qmlPaths = {QCoreApplication::applicationDirPath() + "/PreviewWindow.qml",
+                            QCoreApplication::applicationDirPath() + "/../tools/renderer_preview/PreviewWindow.qml",
+                            QCoreApplication::applicationDirPath() + "/../../tools/renderer_preview/PreviewWindow.qml",
+                            QDir::currentPath() + "/PreviewWindow.qml",
+                            QDir::currentPath() + "/../tools/renderer_preview/PreviewWindow.qml",
+                            "/home/kotaro/code/IS_RE_engineering/CLIENT/production_client/tools/renderer_preview/"
+                            "PreviewWindow.qml"};
 
     QString qmlPath;
-    for (const QString &path : qmlPaths)
+    for (const QString& path : qmlPaths)
     {
         if (QFile::exists(path))
         {
@@ -50,8 +49,10 @@ int main(int argc, char *argv[])
     QUrl url = QUrl::fromLocalFile(qmlPath);
 
     QObject::connect(
-        &engine, &QQmlApplicationEngine::objectCreated, &app,
-        [url](QObject *obj, const QUrl &objUrl)
+        &engine,
+        &QQmlApplicationEngine::objectCreated,
+        &app,
+        [url](QObject* obj, const QUrl& objUrl)
         {
             if (!obj && url == objUrl)
             {

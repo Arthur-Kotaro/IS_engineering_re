@@ -7,9 +7,9 @@
 #include <QJsonParseError>
 #include <QStandardPaths>
 
-ConfigManager *ConfigManager::instance()
+ConfigManager* ConfigManager::instance()
 {
-    static ConfigManager *instance = nullptr;
+    static ConfigManager* instance = nullptr;
     if (!instance)
     {
         instance = new ConfigManager();
@@ -17,9 +17,8 @@ ConfigManager *ConfigManager::instance()
     return instance;
 }
 
-ConfigManager::ConfigManager(QObject *parent)
-    : QObject(parent), m_theme("dark"), m_colorScheme("blue"), m_lightScheme("blue"),
-      m_darkScheme("blue"), m_fontSize(14), m_isLoaded(false)
+ConfigManager::ConfigManager(QObject* parent)
+    : QObject(parent), m_theme("dark"), m_colorScheme("blue"), m_lightScheme("blue"), m_darkScheme("blue"), m_fontSize(14), m_isLoaded(false)
 {
     load();
 }
@@ -85,7 +84,7 @@ QJsonObject ConfigManager::readConfigFile()
     return doc.object();
 }
 
-void ConfigManager::writeConfigFile(const QJsonObject &config)
+void ConfigManager::writeConfigFile(const QJsonObject& config)
 {
     QString path = getConfigPath();
     QFile file(path);
@@ -136,8 +135,7 @@ void ConfigManager::load()
     }
 
     m_isLoaded = true;
-    qDebug() << "ConfigManager: Loaded settings - theme:" << m_theme
-             << "colorScheme:" << m_colorScheme << "lightScheme:" << m_lightScheme
+    qDebug() << "ConfigManager: Loaded settings - theme:" << m_theme << "colorScheme:" << m_colorScheme << "lightScheme:" << m_lightScheme
              << "darkScheme:" << m_darkScheme << "fontSize:" << m_fontSize;
 }
 
@@ -153,7 +151,7 @@ void ConfigManager::save()
     writeConfigFile(config);
 }
 
-void ConfigManager::setTheme(const QString &theme)
+void ConfigManager::setTheme(const QString& theme)
 {
     if (m_theme == theme)
     {
@@ -166,7 +164,7 @@ void ConfigManager::setTheme(const QString &theme)
     qDebug() << "ConfigManager: Theme changed to" << theme;
 }
 
-void ConfigManager::setColorScheme(const QString &colorScheme)
+void ConfigManager::setColorScheme(const QString& colorScheme)
 {
     if (m_colorScheme == colorScheme)
     {
@@ -179,7 +177,7 @@ void ConfigManager::setColorScheme(const QString &colorScheme)
     qDebug() << "ConfigManager: Color scheme changed to" << colorScheme;
 }
 
-void ConfigManager::setLightScheme(const QString &scheme)
+void ConfigManager::setLightScheme(const QString& scheme)
 {
     if (m_lightScheme == scheme)
         return;
@@ -189,7 +187,7 @@ void ConfigManager::setLightScheme(const QString &scheme)
     qDebug() << "ConfigManager: Light scheme changed to" << scheme;
 }
 
-void ConfigManager::setDarkScheme(const QString &scheme)
+void ConfigManager::setDarkScheme(const QString& scheme)
 {
     if (m_darkScheme == scheme)
         return;

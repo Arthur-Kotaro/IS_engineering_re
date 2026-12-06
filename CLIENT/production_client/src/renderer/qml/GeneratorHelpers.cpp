@@ -2,7 +2,7 @@
 
 #include <QDebug>
 
-void parseChartData(const QJsonObject &spec, QJsonArray &values, QStringList &labels)
+void parseChartData(const QJsonObject& spec, QJsonArray& values, QStringList& labels)
 {
     values = QJsonArray();
     labels = QStringList();
@@ -19,7 +19,7 @@ void parseChartData(const QJsonObject &spec, QJsonArray &values, QStringList &la
     if (dataObj.contains("Marked_values") && dataObj["Marked_values"].isArray())
     {
         QJsonArray markedValues = dataObj["Marked_values"].toArray();
-        for (const QJsonValue &item : markedValues)
+        for (const QJsonValue& item : markedValues)
         {
             if (item.isObject())
             {
@@ -47,7 +47,7 @@ void parseChartData(const QJsonObject &spec, QJsonArray &values, QStringList &la
     if (dataObj.contains("values") && dataObj["values"].isArray())
     {
         QJsonArray valuesArray = dataObj["values"].toArray();
-        for (const QJsonValue &val : valuesArray)
+        for (const QJsonValue& val : valuesArray)
         {
             if (val.isDouble())
             {
@@ -67,8 +67,7 @@ void parseChartData(const QJsonObject &spec, QJsonArray &values, QStringList &la
 
 QString generateColorArray(int size)
 {
-    QStringList colors = {"#ff6b6b", "#feca57", "#48dbfb", "#ff9ff3", "#54a0ff",
-                          "#1dd1a1", "#f368e0", "#00d2d3", "#ff9f43", "#a29bfe"};
+    QStringList colors = {"#ff6b6b", "#feca57", "#48dbfb", "#ff9ff3", "#54a0ff", "#1dd1a1", "#f368e0", "#00d2d3", "#ff9f43", "#a29bfe"};
 
     QString result = "[";
     for (int i = 0; i < size; ++i)

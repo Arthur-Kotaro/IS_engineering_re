@@ -5,14 +5,12 @@
 
 #include <QDebug>
 
-AuthBridge::AuthBridge(std::shared_ptr<UsersService::AuthService> authService, QObject *parent)
-    : QObject(parent), m_authService(authService)
+AuthBridge::AuthBridge(std::shared_ptr<UsersService::AuthService> authService, QObject* parent) : QObject(parent), m_authService(authService)
 {
-    connect(m_authService.get(), &UsersService::AuthService::loginCompleted, this,
-            &AuthBridge::onLoginCompleted);
+    connect(m_authService.get(), &UsersService::AuthService::loginCompleted, this, &AuthBridge::onLoginCompleted);
 }
 
-void AuthBridge::attemptLogin(const QString &email, const QString &password)
+void AuthBridge::attemptLogin(const QString& email, const QString& password)
 {
     qDebug() << "AuthBridge: Login attempt for" << email;
     m_errorMessage.clear();
@@ -27,7 +25,7 @@ void AuthBridge::logout()
     emit authStatusChanged();
 }
 
-void AuthBridge::onLoginCompleted(const UsersService::AuthResult &result)
+void AuthBridge::onLoginCompleted(const UsersService::AuthResult& result)
 {
     if (result.success)
     {

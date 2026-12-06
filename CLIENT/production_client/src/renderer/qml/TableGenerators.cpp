@@ -3,7 +3,7 @@
 #include <QString>
 #include <QStringList>
 
-QString generateTableWidget(const QJsonObject &spec)
+QString generateTableWidget(const QJsonObject& spec)
 {
     // Парсим колонки из JSON
     QStringList columnLabels;
@@ -12,7 +12,7 @@ QString generateTableWidget(const QJsonObject &spec)
     if (spec.contains("columns") && spec["columns"].isArray())
     {
         QJsonArray columns = spec["columns"].toArray();
-        for (const QJsonValue &colVal : columns)
+        for (const QJsonValue& colVal : columns)
         {
             if (colVal.isObject())
             {
@@ -36,21 +36,22 @@ QString generateTableWidget(const QJsonObject &spec)
 
     if (colCount == 3)
     {
-        rowData = {"1|Заказ №1|Выполнен", "2|Заказ №2|В работе", "3|Заказ №3|Ожидает",
-                   "4|Заказ №4|Отменён", "5|Заказ №5|Выполнен"};
+        rowData = {"1|Заказ №1|Выполнен", "2|Заказ №2|В работе", "3|Заказ №3|Ожидает", "4|Заказ №4|Отменён", "5|Заказ №5|Выполнен"};
     }
     else if (colCount == 4)
     {
         rowData = {"1|Документ А|1.0|Утверждён|2026-01-15",
                    "2|Документ Б|2.1|На проверке|2026-02-01",
-                   "3|Документ В|0.9|Черновик|2026-03-10", "4|Документ Г|1.2|Утверждён|2026-04-20",
+                   "3|Документ В|0.9|Черновик|2026-03-10",
+                   "4|Документ Г|1.2|Утверждён|2026-04-20",
                    "5|Документ Д|0.5|Черновик|2026-05-05"};
     }
     else if (colCount == 5)
     {
         rowData = {"1|Документ А|1.0|Утверждён|2026-01-15",
                    "2|Документ Б|2.1|На проверке|2026-02-01",
-                   "3|Документ В|0.9|Черновик|2026-03-10", "4|Документ Г|1.2|Утверждён|2026-04-20",
+                   "3|Документ В|0.9|Черновик|2026-03-10",
+                   "4|Документ Г|1.2|Утверждён|2026-04-20",
                    "5|Документ Д|0.5|Черновик|2026-05-05"};
     }
     else
@@ -98,7 +99,7 @@ QString generateTableWidget(const QJsonObject &spec)
     // Строим строки данных
     QString delegateCode;
     int rowIndex = 0;
-    for (const QString &row : rowData)
+    for (const QString& row : rowData)
     {
         QStringList cells = row.split("|");
         QString rowCode;

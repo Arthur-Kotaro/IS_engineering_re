@@ -13,39 +13,38 @@ class DataManager : public QObject
 {
     Q_OBJECT
 
-  public:
-    explicit DataManager(QObject *parent = nullptr);
+public:
+    explicit DataManager(QObject* parent = nullptr);
     ~DataManager();
 
-    void requestData(const QString &widgetId, const QJsonObject &dataSpec);
+    void requestData(const QString& widgetId, const QJsonObject& dataSpec);
 
-    void cancelRequest(const QString &widgetId);
+    void cancelRequest(const QString& widgetId);
     void cancelAllRequests();
 
     void setCacheTTL(int seconds);
     void clearCache();
 
-    void setParameter(const QString &name, const QString &value);
-    QString getParameter(const QString &name) const;
+    void setParameter(const QString& name, const QString& value);
+    QString getParameter(const QString& name) const;
     void clearParameters();
-    void removeParameter(const QString &name);
+    void removeParameter(const QString& name);
 
-  signals:
-    void dataReady(const QString &widgetId, const QJsonDocument &data);
-    void dataProgress(const QString &widgetId, int percent);
-    void dataError(const QString &widgetId, const QString &error, const QString &endpoint,
-                   int httpCode);
+signals:
+    void dataReady(const QString& widgetId, const QJsonDocument& data);
+    void dataProgress(const QString& widgetId, int percent);
+    void dataError(const QString& widgetId, const QString& error, const QString& endpoint, int httpCode);
 
-  private:
+private:
     struct PendingRequest
     {
         QString widgetId;
         QString url;
         int attempt = 0;
         int maxAttempts = 3;
-        QTimer *timeoutTimer = nullptr;
-        QNetworkReply *reply = nullptr;
-        std::function<void(const QJsonDocument &)> callback;
+        QTimer* timeoutTimer = nullptr;
+        QNetworkReply* reply = nullptr;
+        std::function<void(const QJsonDocument&)> callback;
     };
 
     struct CacheEntry
@@ -54,19 +53,18 @@ class DataManager : public QObject
         QDateTime timestamp;
     };
 
-    void processInlineData(const QString &widgetId, const QJsonObject &dataSpec);
-    void processEndpointData(const QString &widgetId, const QJsonObject &dataSpec);
+    void processInlineData(const QString& widgetId, const QJsonObject& dataSpec);
+    void processEndpointData(const QString& widgetId, const QJsonObject& dataSpec);
 
-    QString buildUrl(const QJsonObject &dataSpec);
-    QString substituteParameters(const QString &templateStr);
-    void sendRequest(PendingRequest *request);
-    void handleReply(QNetworkReply *reply);
-    void retryRequest(PendingRequest *request);
-    void finishRequest(PendingRequest *request, bool success,
-                       const QJsonDocument &data = QJsonDocument());
+    QString buildUrl(const QJsonObject& dataSpec);
+    QString substituteParameters(const QString& templateStr);
+    void sendRequest(PendingRequest* request);
+    void handleReply(QNetworkReply* reply);
+    void retryRequest(PendingRequest* request);
+    void finishRequest(PendingRequest* request, bool success, const QJsonDocument& data = QJsonDocument());
 
-    QNetworkAccessManager *m_network;
-    QMap<QString, PendingRequest *> m_pendingRequests;
+    QNetworkAccessManager* m_network;
+    QMap<QString, PendingRequest*> m_pendingRequests;
     QMap<QString, CacheEntry> m_cache;
     QMap<QString, QString> m_parameters;
     int m_cacheTTL = 60;
@@ -75,4 +73,4 @@ class DataManager : public QObject
 
 #endif // DATAMANAGER_H
 
-Q_DECLARE_METATYPE(DataManager *)
+Q_DECLARE_METATYPE(DataManager*)

@@ -1,14 +1,14 @@
 #include "TokenRefreshServer.h"
+
 #include "userserviceclient/AuthService.h"
-#include <QLocalServer>
-#include <QLocalSocket>
+
+#include <QDebug>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QDebug>
+#include <QLocalServer>
+#include <QLocalSocket>
 
-TokenRefreshServer::TokenRefreshServer(QObject *parent)
-    : QObject(parent)
-    , m_server(new QLocalServer(this))
+TokenRefreshServer::TokenRefreshServer(QObject* parent) : QObject(parent), m_server(new QLocalServer(this))
 {
     connect(m_server, &QLocalServer::newConnection, this, &TokenRefreshServer::onNewConnection);
 }
@@ -22,7 +22,8 @@ bool TokenRefreshServer::listen()
 {
     // Удаляем старый сокет (если был) — иначе listen() может упасть
     QLocalServer::removeServer(m_serverName);
-    if (!m_server->listen(m_serverName)) {
+    if (!m_server->listen(m_serverName))
+    {
         qWarning() << "[TokenRefreshServer] listen failed:" << m_server->errorString();
         return false;
     }
@@ -33,7 +34,8 @@ bool TokenRefreshServer::listen()
 void TokenRefreshServer::stop()
 {
     m_server->close();
-    for (auto* c : m_clients) {
+    for (auto* c : m_clients)
+    {
         c->disconnectFromServer();
         c->deleteLater();
     }
@@ -42,7 +44,8 @@ void TokenRefreshServer::stop()
 
 void TokenRefreshServer::onNewConnection()
 {
-    while (m_server->hasPendingConnections()) {
+    while (m_server->hasPendingConnections())
+    {
         QLocalSocket* socket = m_server->nextPendingConnection();
         m_clients.append(socket);
         connect(socket, &QLocalSocket::disconnected, this, &TokenRefreshServer::onClientDisconnected);
@@ -54,7 +57,8 @@ void TokenRefreshServer::onNewConnection()
 void TokenRefreshServer::onClientDisconnected()
 {
     QLocalSocket* socket = qobject_cast<QLocalSocket*>(sender());
-    if (socket) {
+    if (socket)
+    {
         m_clients.removeAll(socket);
         socket->deleteLater();
     }
@@ -64,28 +68,35 @@ void TokenRefreshServer::onClientDisconnected()
 void TokenRefreshServer::onClientReadyRead()
 {
     QLocalSocket* socket = qobject_cast<QLocalSocket*>(sender());
-    if (!socket) return;
+    if (!socket)
+        return;
 
     QByteArray buffer = socket->readAll();
     int idx;
-    while ((idx = buffer.indexOf('\n')) >= 0) {
+    while ((idx = buffer.indexOf('\n')) >= 0)
+    {
         QByteArray line = buffer.left(idx);
         buffer.remove(0, idx + 1);
-        if (line.isEmpty()) continue;
+        if (line.isEmpty())
+            continue;
 
         QJsonDocument doc = QJsonDocument::fromJson(line);
-        if (!doc.isObject()) continue;
+        if (!doc.isObject())
+            continue;
         QJsonObject obj = doc.object();
         QString action = obj.value("action").toString();
 
-        if (action == "refresh") {
+        if (action == "refresh")
+        {
             qDebug() << "[TokenRefreshServer] refresh request from client";
 
-            if (!m_authService) {
+            if (!m_authService)
+            {
                 sendError(socket, "AuthService not set");
                 continue;
             }
-            if (m_currentRefreshToken.isEmpty()) {
+            if (m_currentRefreshToken.isEmpty())
+            {
                 sendError(socket, "No refresh token available");
                 continue;
             }
@@ -105,7 +116,8 @@ void TokenRefreshServer::onTokenRefreshed(const QString& newAccessToken, const Q
 void TokenRefreshServer::onSessionExpired()
 {
     qDebug() << "[TokenRefreshServer] session expired, broadcasting error";
-    for (auto* c : m_clients) {
+    for (auto* c : m_clients)
+    {
         sendError(c, "Session expired");
     }
 }
@@ -116,8 +128,10 @@ void TokenRefreshServer::broadcastToken(const QString& token)
     resp["action"] = "token";
     resp["token"] = token;
     QByteArray data = QJsonDocument(resp).toJson(QJsonDocument::Compact) + "\n";
-    for (auto* c : m_clients) {
-        if (c->state() == QLocalSocket::ConnectedState) {
+    for (auto* c : m_clients)
+    {
+        if (c->state() == QLocalSocket::ConnectedState)
+        {
             c->write(data);
             c->flush();
         }

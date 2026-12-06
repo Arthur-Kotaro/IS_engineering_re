@@ -18,21 +18,21 @@
 #include <QQuickWindow>
 #include <QTimer>
 
-PreviewBridge::PreviewBridge(QQmlEngine *engine, QObject *parent)
-    : QObject(parent), m_engine(engine), m_renderer(new JsonUiRenderer(engine, this)),
-      m_watcher(new QFileSystemWatcher(this)), m_isLoading(false)
+PreviewBridge::PreviewBridge(QQmlEngine* engine, QObject* parent)
+    : QObject(parent), m_engine(engine), m_renderer(new JsonUiRenderer(engine, this)), m_watcher(new QFileSystemWatcher(this)), m_isLoading(false)
 {
     connect(m_watcher, &QFileSystemWatcher::fileChanged, this, &PreviewBridge::onFileChanged);
 
-    connect(m_renderer, &JsonUiRenderer::renderFinished, this,
+    connect(m_renderer,
+            &JsonUiRenderer::renderFinished,
+            this,
             [this]()
             {
                 emit renderComplete();
                 emit widgetCountChanged(m_renderer->widgetCount());
             });
 
-    connect(m_renderer, &JsonUiRenderer::contentHeightChanged, this,
-            &PreviewBridge::onContentHeightChanged);
+    connect(m_renderer, &JsonUiRenderer::contentHeightChanged, this, &PreviewBridge::onContentHeightChanged);
 
     scanSamples();
 }
@@ -41,13 +41,12 @@ PreviewBridge::~PreviewBridge() {}
 
 QString PreviewBridge::findSamplesDirectory() const
 {
-    QStringList paths = {
-        QCoreApplication::applicationDirPath() + "/samples",
-        QCoreApplication::applicationDirPath() + "/../samples",
-        QCoreApplication::applicationDirPath() + "/../../tools/renderer_preview/samples",
-        QCoreApplication::applicationDirPath() + "/../../../tools/renderer_preview/samples"};
+    QStringList paths = {QCoreApplication::applicationDirPath() + "/samples",
+                         QCoreApplication::applicationDirPath() + "/../samples",
+                         QCoreApplication::applicationDirPath() + "/../../tools/renderer_preview/samples",
+                         QCoreApplication::applicationDirPath() + "/../../../tools/renderer_preview/samples"};
 
-    for (const QString &path : paths)
+    for (const QString& path : paths)
     {
         if (QDir(path).exists())
         {
@@ -65,8 +64,7 @@ void PreviewBridge::scanSamples()
     m_sampleFiles.clear();
     QString samplesDir = findSamplesDirectory();
 
-    QDirIterator it(samplesDir, QStringList() << "*.json", QDir::Files,
-                    QDirIterator::Subdirectories);
+    QDirIterator it(samplesDir, QStringList() << "*.json", QDir::Files, QDirIterator::Subdirectories);
     while (it.hasNext())
     {
         it.next();
@@ -91,8 +89,7 @@ void PreviewBridge::refreshSamples()
 
 void PreviewBridge::openFileDialog()
 {
-    QString filePath = QFileDialog::getOpenFileName(nullptr, "Выберите JSON-файл", QDir::homePath(),
-                                                    "JSON files (*.json);;All files (*)");
+    QString filePath = QFileDialog::getOpenFileName(nullptr, "Выберите JSON-файл", QDir::homePath(), "JSON files (*.json);;All files (*)");
 
     if (!filePath.isEmpty())
     {
@@ -100,7 +97,7 @@ void PreviewBridge::openFileDialog()
     }
 }
 
-void PreviewBridge::loadFile(const QString &path)
+void PreviewBridge::loadFile(const QString& path)
 {
     if (m_isLoading)
     {
@@ -146,9 +143,10 @@ void PreviewBridge::reload()
     renderJson();
 }
 
-void PreviewBridge::onFileChanged(const QString &path)
+void PreviewBridge::onFileChanged(const QString& path)
 {
-    QTimer::singleShot(300, this,
+    QTimer::singleShot(300,
+                       this,
                        [this, path]()
                        {
                            if (path == m_currentFile && QFile::exists(path))
@@ -204,17 +202,17 @@ void PreviewBridge::renderJson()
 
     QJsonObject root = doc.object();
 
-    QQuickItem *container = nullptr;
+    QQuickItem* container = nullptr;
 
     if (QGuiApplication::instance())
     {
-        QList<QWindow *> windows = QGuiApplication::topLevelWindows();
-        for (QWindow *window : windows)
+        QList<QWindow*> windows = QGuiApplication::topLevelWindows();
+        for (QWindow* window : windows)
         {
-            QQuickWindow *quickWindow = qobject_cast<QQuickWindow *>(window);
+            QQuickWindow* quickWindow = qobject_cast<QQuickWindow*>(window);
             if (quickWindow)
             {
-                container = quickWindow->findChild<QQuickItem *>("renderContainer");
+                container = quickWindow->findChild<QQuickItem*>("renderContainer");
                 if (container)
                 {
                     qDebug() << "Found renderContainer in QQuickWindow";
@@ -226,13 +224,13 @@ void PreviewBridge::renderJson()
 
     if (!container && m_engine)
     {
-        QObject *rootObject = m_engine->rootContext()->contextObject();
+        QObject* rootObject = m_engine->rootContext()->contextObject();
         if (rootObject)
         {
-            QQuickWindow *window = qobject_cast<QQuickWindow *>(rootObject);
+            QQuickWindow* window = qobject_cast<QQuickWindow*>(rootObject);
             if (window)
             {
-                container = window->findChild<QQuickItem *>("renderContainer");
+                container = window->findChild<QQuickItem*>("renderContainer");
                 if (!container)
                 {
                     container = window->contentItem();
@@ -240,10 +238,10 @@ void PreviewBridge::renderJson()
             }
             else
             {
-                QQuickItem *rootItem = qobject_cast<QQuickItem *>(rootObject);
+                QQuickItem* rootItem = qobject_cast<QQuickItem*>(rootObject);
                 if (rootItem)
                 {
-                    container = rootItem->findChild<QQuickItem *>("renderContainer");
+                    container = rootItem->findChild<QQuickItem*>("renderContainer");
                     if (!container)
                     {
                         container = rootItem;
@@ -261,7 +259,7 @@ void PreviewBridge::renderJson()
     }
 
     auto children = container->childItems();
-    for (QQuickItem *child : children)
+    for (QQuickItem* child : children)
     {
         child->deleteLater();
     }
@@ -272,7 +270,8 @@ void PreviewBridge::renderJson()
         qDebug() << "Render completed successfully";
 
         // Force repaint all charts after render
-        QTimer::singleShot(250, this,
+        QTimer::singleShot(250,
+                           this,
                            [this]()
                            {
                                if (m_renderer)
@@ -282,7 +281,7 @@ void PreviewBridge::renderJson()
                                }
                            });
     }
-    catch (const std::exception &e)
+    catch (const std::exception& e)
     {
         emit errorOccurred("Render error: " + QString::fromStdString(e.what()));
     }

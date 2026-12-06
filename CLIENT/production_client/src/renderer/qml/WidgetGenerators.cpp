@@ -2,7 +2,7 @@
 #include <QJsonObject>
 #include <QString>
 
-QString generateLabel(const QJsonObject &spec)
+QString generateLabel(const QJsonObject& spec)
 {
     QString text = spec["text"].toString("Label");
     QString color = spec["properties"].toObject()["color"].toString("Colors.text");
@@ -33,7 +33,7 @@ QString generateLabel(const QJsonObject &spec)
         .arg(alignStr);
 }
 
-QString generatePushButton(const QJsonObject &spec)
+QString generatePushButton(const QJsonObject& spec)
 {
     QString text = spec["text"].toString("Button");
     QString widgetId = spec["id"].toString();
@@ -77,30 +77,29 @@ QString generatePushButton(const QJsonObject &spec)
             .arg(widgetId);
     }
 
-    return QString(
-               "Button {\n"
-               "    text: \"%1\"\n"
-               "    Layout.fillWidth: true\n"
-               "    Layout.maximumWidth: 800\n"
-               "    Layout.preferredHeight: 36\n"
-               "    onClicked: {\n"
-               "        if (widgetBridge) {\n"
-               "            var input = { 'type': 'button', 'value': text, 'paramName': '%2' }\n"
-               "            widgetBridge.sendWidgetInput('%2', input)\n"
-               "        }\n"
-               "    }\n"
-               "}\n")
+    return QString("Button {\n"
+                   "    text: \"%1\"\n"
+                   "    Layout.fillWidth: true\n"
+                   "    Layout.maximumWidth: 800\n"
+                   "    Layout.preferredHeight: 36\n"
+                   "    onClicked: {\n"
+                   "        if (widgetBridge) {\n"
+                   "            var input = { 'type': 'button', 'value': text, 'paramName': '%2' }\n"
+                   "            widgetBridge.sendWidgetInput('%2', input)\n"
+                   "        }\n"
+                   "    }\n"
+                   "}\n")
         .arg(text)
         .arg(widgetId);
 }
 
-QString generateComboBox(const QJsonObject &spec)
+QString generateComboBox(const QJsonObject& spec)
 {
     QStringList items;
     if (spec.contains("items") && spec["items"].isArray())
     {
         QJsonArray itemsArray = spec["items"].toArray();
-        for (const QJsonValue &val : itemsArray)
+        for (const QJsonValue& val : itemsArray)
         {
             if (val.isObject())
             {
@@ -153,7 +152,7 @@ QString generateComboBox(const QJsonObject &spec)
         .arg(modelStr);
 }
 
-QString generateLineEdit(const QJsonObject &spec)
+QString generateLineEdit(const QJsonObject& spec)
 {
     QString placeholder = spec["placeholder"].toString("Введите текст...");
     QString widgetId = spec["id"].toString();
@@ -188,7 +187,7 @@ QString generateLineEdit(const QJsonObject &spec)
         .arg(placeholder);
 }
 
-QString generateCheckBox(const QJsonObject &spec)
+QString generateCheckBox(const QJsonObject& spec)
 {
     QString text = spec["text"].toString("CheckBox");
     bool checked = spec["checked"].toBool(false);
@@ -215,7 +214,7 @@ QString generateCheckBox(const QJsonObject &spec)
         .arg(widgetId);
 }
 
-QString generateRadioButton(const QJsonObject &spec)
+QString generateRadioButton(const QJsonObject& spec)
 {
     QString text = spec["text"].toString("RadioButton");
     bool checked = spec["checked"].toBool(false);
@@ -242,7 +241,7 @@ QString generateRadioButton(const QJsonObject &spec)
         .arg(widgetId);
 }
 
-QString generateProgressBar(const QJsonObject &spec)
+QString generateProgressBar(const QJsonObject& spec)
 {
     int value = spec["value"].toInt(50);
     int min = spec["minimum"].toInt(0);
@@ -259,7 +258,7 @@ QString generateProgressBar(const QJsonObject &spec)
         .arg(max);
 }
 
-QString generateDateEdit(const QJsonObject &spec)
+QString generateDateEdit(const QJsonObject& spec)
 {
     QString date = spec["date"].toString("2026-08-16");
     QString widgetId = spec["id"].toString();
@@ -298,7 +297,7 @@ QString generateDateEdit(const QJsonObject &spec)
         .arg(date);
 }
 
-QString generateDateTimeEdit(const QJsonObject &spec)
+QString generateDateTimeEdit(const QJsonObject& spec)
 {
     QString datetime = spec["datetime"].toString("2026-08-16 10:30");
     QString widgetId = spec["id"].toString();
@@ -337,7 +336,7 @@ QString generateDateTimeEdit(const QJsonObject &spec)
         .arg(datetime);
 }
 
-QString generateCalendarWidget(const QJsonObject &spec)
+QString generateCalendarWidget(const QJsonObject& spec)
 {
     return QString("Rectangle {\n"
                    "    color: \"transparent\"\n"
@@ -352,7 +351,7 @@ QString generateCalendarWidget(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateTextEdit(const QJsonObject &spec)
+QString generateTextEdit(const QJsonObject& spec)
 {
     QString widgetId = spec["id"].toString();
 
@@ -385,7 +384,7 @@ QString generateTextEdit(const QJsonObject &spec)
         .arg(widgetId);
 }
 
-QString generateSlider(const QJsonObject &spec)
+QString generateSlider(const QJsonObject& spec)
 {
     int min = spec["minimum"].toInt(0);
     int max = spec["maximum"].toInt(100);
@@ -416,7 +415,7 @@ QString generateSlider(const QJsonObject &spec)
         .arg(value);
 }
 
-QString generateSpinBox(const QJsonObject &spec)
+QString generateSpinBox(const QJsonObject& spec)
 {
     int min = spec["minimum"].toInt(0);
     int max = spec["maximum"].toInt(100);
@@ -447,7 +446,7 @@ QString generateSpinBox(const QJsonObject &spec)
         .arg(value);
 }
 
-QString generateListWidget(const QJsonObject &spec)
+QString generateListWidget(const QJsonObject& spec)
 {
     return QString("Rectangle {\n"
                    "    color: Colors.surface\n"
@@ -465,7 +464,7 @@ QString generateListWidget(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateTreeWidget(const QJsonObject &spec)
+QString generateTreeWidget(const QJsonObject& spec)
 {
     return QString("Rectangle {\n"
                    "    color: Colors.surface\n"
@@ -483,7 +482,7 @@ QString generateTreeWidget(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateFrame(const QJsonObject &spec)
+QString generateFrame(const QJsonObject& spec)
 {
     return QString("Rectangle {\n"
                    "    height: 2\n"
@@ -493,7 +492,7 @@ QString generateFrame(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateSplitter(const QJsonObject &spec)
+QString generateSplitter(const QJsonObject& spec)
 {
     return QString("SplitView {\n"
                    "    Layout.fillWidth: true\n"
@@ -502,7 +501,7 @@ QString generateSplitter(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateToolBox(const QJsonObject &spec)
+QString generateToolBox(const QJsonObject& spec)
 {
     return QString("TabBar {\n"
                    "    Layout.fillWidth: true\n"
@@ -511,7 +510,7 @@ QString generateToolBox(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateTabWidget(const QJsonObject &spec)
+QString generateTabWidget(const QJsonObject& spec)
 {
     return QString("ColumnLayout {\n"
                    "    Layout.fillWidth: true\n"
@@ -536,20 +535,19 @@ QString generateTabWidget(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateStackedWidget(const QJsonObject &spec)
+QString generateStackedWidget(const QJsonObject& spec)
 {
-    return QString(
-        "StackLayout {\n"
-        "    Layout.fillWidth: true\n"
-        "    Layout.fillHeight: true\n"
-        "    Rectangle { color: Colors.surface\n"
-        "        Text { anchors.centerIn: parent; text: \"Страница 1\"; color: Colors.text } }\n"
-        "    Rectangle { color: Colors.surface\n"
-        "        Text { anchors.centerIn: parent; text: \"Страница 2\"; color: Colors.text } }\n"
-        "}\n");
+    return QString("StackLayout {\n"
+                   "    Layout.fillWidth: true\n"
+                   "    Layout.fillHeight: true\n"
+                   "    Rectangle { color: Colors.surface\n"
+                   "        Text { anchors.centerIn: parent; text: \"Страница 1\"; color: Colors.text } }\n"
+                   "    Rectangle { color: Colors.surface\n"
+                   "        Text { anchors.centerIn: parent; text: \"Страница 2\"; color: Colors.text } }\n"
+                   "}\n");
 }
 
-QString generateToolButton(const QJsonObject &spec)
+QString generateToolButton(const QJsonObject& spec)
 {
     QString text = spec["text"].toString("🔧");
     QString widgetId = spec["id"].toString();
@@ -578,7 +576,7 @@ QString generateToolButton(const QJsonObject &spec)
 // HR ВИДЖЕТЫ (с валидацией)
 // ============================================================
 
-QString generateTextField(const QJsonObject &spec)
+QString generateTextField(const QJsonObject& spec)
 {
     QString label = spec["label"].toString("");
     QString placeholder = spec["placeholder"].toString("Введите текст...");
@@ -601,49 +599,48 @@ QString generateTextField(const QJsonObject &spec)
 
     QString validationType = validation.isEmpty() ? QString("__none__") : validation;
 
-    return QString(
-               "ColumnLayout {\n"
-               "    Layout.fillWidth: true\n"
-               "    Layout.maximumWidth: 800\n"
-               "    spacing: 4\n"
-               "%1"
-               "    TextField {\n"
-               "        id: textField_%2\n"
-               "        placeholderText: \"%3\"\n"
-               "        placeholderTextColor: Colors.textSecondary\n"
-               "        Layout.fillWidth: true\n"
-               "        Layout.preferredHeight: 36\n"
-               "        color: fieldIsValid ? Colors.text : Colors.error\n"
-               "        selectionColor: Colors.primary\n"
-               "        property bool fieldIsValid: Validators.validate('%4', text, %5).valid\n"
-               "        signal fieldValidationChanged(bool valid)\n"
-               "        background: Rectangle {\n"
-               "            color: Colors.surface\n"
-               "            border.color: fieldIsValid ? Colors.border : Colors.error\n"
-               "            border.width: 1\n"
-               "            radius: 4\n"
-               "        }\n"
-               "        onTextChanged: {\n"
-               "            if (widgetBridge) {\n"
-               "                var input = { 'type': 'text', 'value': text, 'paramName': '%2' }\n"
-               "                widgetBridge.sendWidgetInput('%2', input)\n"
-               "            }\n"
-               "            var r = Validators.validate('%4', text, %5)\n"
-               "            errorText_%2.text = r.message\n"
-               "            errorText_%2.visible = !r.valid\n"
-               "            fieldValidationChanged(r.valid)\n"
-               "        }\n"
-               "    }\n"
-               "    Text {\n"
-               "        id: errorText_%2\n"
-               "        text: \"\"\n"
-               "        color: Colors.error\n"
-               "        font.pixelSize: GlobalSettings.fontSize - 4\n"
-               "        Layout.fillWidth: true\n"
-               "        visible: false\n"
-               "        wrapMode: Text.WordWrap\n"
-               "    }\n"
-               "}\n")
+    return QString("ColumnLayout {\n"
+                   "    Layout.fillWidth: true\n"
+                   "    Layout.maximumWidth: 800\n"
+                   "    spacing: 4\n"
+                   "%1"
+                   "    TextField {\n"
+                   "        id: textField_%2\n"
+                   "        placeholderText: \"%3\"\n"
+                   "        placeholderTextColor: Colors.textSecondary\n"
+                   "        Layout.fillWidth: true\n"
+                   "        Layout.preferredHeight: 36\n"
+                   "        color: fieldIsValid ? Colors.text : Colors.error\n"
+                   "        selectionColor: Colors.primary\n"
+                   "        property bool fieldIsValid: Validators.validate('%4', text, %5).valid\n"
+                   "        signal fieldValidationChanged(bool valid)\n"
+                   "        background: Rectangle {\n"
+                   "            color: Colors.surface\n"
+                   "            border.color: fieldIsValid ? Colors.border : Colors.error\n"
+                   "            border.width: 1\n"
+                   "            radius: 4\n"
+                   "        }\n"
+                   "        onTextChanged: {\n"
+                   "            if (widgetBridge) {\n"
+                   "                var input = { 'type': 'text', 'value': text, 'paramName': '%2' }\n"
+                   "                widgetBridge.sendWidgetInput('%2', input)\n"
+                   "            }\n"
+                   "            var r = Validators.validate('%4', text, %5)\n"
+                   "            errorText_%2.text = r.message\n"
+                   "            errorText_%2.visible = !r.valid\n"
+                   "            fieldValidationChanged(r.valid)\n"
+                   "        }\n"
+                   "    }\n"
+                   "    Text {\n"
+                   "        id: errorText_%2\n"
+                   "        text: \"\"\n"
+                   "        color: Colors.error\n"
+                   "        font.pixelSize: GlobalSettings.fontSize - 4\n"
+                   "        Layout.fillWidth: true\n"
+                   "        visible: false\n"
+                   "        wrapMode: Text.WordWrap\n"
+                   "    }\n"
+                   "}\n")
         .arg(labelPart)
         .arg(widgetId)
         .arg(placeholder)
@@ -651,7 +648,7 @@ QString generateTextField(const QJsonObject &spec)
         .arg(required ? "true" : "false");
 }
 
-QString generateSearchField(const QJsonObject &spec)
+QString generateSearchField(const QJsonObject& spec)
 {
     QString placeholder = spec["placeholder"].toString("Поиск...");
     int minLength = spec["min_length"].toInt(0);
@@ -722,7 +719,7 @@ QString generateSearchField(const QJsonObject &spec)
         .arg(validationCheck);
 }
 
-QString generateEmailField(const QJsonObject &spec)
+QString generateEmailField(const QJsonObject& spec)
 {
     QString label = spec["label"].toString("");
     QString placeholder = spec["placeholder"].toString("email@example.com");
@@ -747,50 +744,49 @@ QString generateEmailField(const QJsonObject &spec)
                         .arg(required ? " *" : "");
     }
 
-    return QString(
-               "ColumnLayout {\n"
-               "    Layout.fillWidth: true\n"
-               "    Layout.maximumWidth: 800\n"
-               "    spacing: 4\n"
-               "%1"
-               "    TextField {\n"
-               "        id: emailField_%2\n"
-               "        placeholderText: \"%3\"\n"
-               "        placeholderTextColor: Colors.textSecondary\n"
-               "        Layout.fillWidth: true\n"
-               "        Layout.preferredHeight: 36\n"
-               "        color: fieldIsValid ? Colors.text : Colors.error\n"
-               "        selectionColor: Colors.primary\n"
-               "        inputMethodHints: Qt.ImhEmailCharactersOnly\n"
-               "        property bool fieldIsValid: Validators.validate('%4', text, %5).valid\n"
-               "        signal fieldValidationChanged(bool valid)\n"
-               "        background: Rectangle {\n"
-               "            color: Colors.surface\n"
-               "            border.color: fieldIsValid ? Colors.border : Colors.error\n"
-               "            border.width: 1\n"
-               "            radius: 4\n"
-               "        }\n"
-               "        onTextChanged: {\n"
-               "            if (widgetBridge) {\n"
-               "                var input = { 'type': 'email', 'value': text, 'paramName': '%2' }\n"
-               "                widgetBridge.sendWidgetInput('%2', input)\n"
-               "            }\n"
-               "            var r = Validators.validate('%4', text, %5)\n"
-               "            errorText_%2.text = r.message\n"
-               "            errorText_%2.visible = !r.valid\n"
-               "            fieldValidationChanged(r.valid)\n"
-               "        }\n"
-               "    }\n"
-               "    Text {\n"
-               "        id: errorText_%2\n"
-               "        text: \"\"\n"
-               "        color: Colors.error\n"
-               "        font.pixelSize: GlobalSettings.fontSize - 4\n"
-               "        Layout.fillWidth: true\n"
-               "        visible: false\n"
-               "        wrapMode: Text.WordWrap\n"
-               "    }\n"
-               "}\n")
+    return QString("ColumnLayout {\n"
+                   "    Layout.fillWidth: true\n"
+                   "    Layout.maximumWidth: 800\n"
+                   "    spacing: 4\n"
+                   "%1"
+                   "    TextField {\n"
+                   "        id: emailField_%2\n"
+                   "        placeholderText: \"%3\"\n"
+                   "        placeholderTextColor: Colors.textSecondary\n"
+                   "        Layout.fillWidth: true\n"
+                   "        Layout.preferredHeight: 36\n"
+                   "        color: fieldIsValid ? Colors.text : Colors.error\n"
+                   "        selectionColor: Colors.primary\n"
+                   "        inputMethodHints: Qt.ImhEmailCharactersOnly\n"
+                   "        property bool fieldIsValid: Validators.validate('%4', text, %5).valid\n"
+                   "        signal fieldValidationChanged(bool valid)\n"
+                   "        background: Rectangle {\n"
+                   "            color: Colors.surface\n"
+                   "            border.color: fieldIsValid ? Colors.border : Colors.error\n"
+                   "            border.width: 1\n"
+                   "            radius: 4\n"
+                   "        }\n"
+                   "        onTextChanged: {\n"
+                   "            if (widgetBridge) {\n"
+                   "                var input = { 'type': 'email', 'value': text, 'paramName': '%2' }\n"
+                   "                widgetBridge.sendWidgetInput('%2', input)\n"
+                   "            }\n"
+                   "            var r = Validators.validate('%4', text, %5)\n"
+                   "            errorText_%2.text = r.message\n"
+                   "            errorText_%2.visible = !r.valid\n"
+                   "            fieldValidationChanged(r.valid)\n"
+                   "        }\n"
+                   "    }\n"
+                   "    Text {\n"
+                   "        id: errorText_%2\n"
+                   "        text: \"\"\n"
+                   "        color: Colors.error\n"
+                   "        font.pixelSize: GlobalSettings.fontSize - 4\n"
+                   "        Layout.fillWidth: true\n"
+                   "        visible: false\n"
+                   "        wrapMode: Text.WordWrap\n"
+                   "    }\n"
+                   "}\n")
         .arg(labelPart)
         .arg(widgetId)
         .arg(placeholder)
@@ -798,7 +794,7 @@ QString generateEmailField(const QJsonObject &spec)
         .arg(required ? "true" : "false");
 }
 
-QString generatePasswordField(const QJsonObject &spec)
+QString generatePasswordField(const QJsonObject& spec)
 {
     QString label = spec["label"].toString("");
     QString placeholder = spec["placeholder"].toString("Введите пароль...");
@@ -874,7 +870,7 @@ QString generatePasswordField(const QJsonObject &spec)
         .arg(required ? "true" : "false");
 }
 
-QString generateSelectField(const QJsonObject &spec)
+QString generateSelectField(const QJsonObject& spec)
 {
     QString label = spec["label"].toString("");
     bool required = spec["required"].toBool(false);
@@ -885,7 +881,7 @@ QString generateSelectField(const QJsonObject &spec)
     QStringList items;
     if (spec.contains("source_data") && spec["source_data"].isArray())
     {
-        for (const QJsonValue &v : spec["source_data"].toArray())
+        for (const QJsonValue& v : spec["source_data"].toArray())
         {
             QJsonObject obj = v.toObject();
             QString lbl = obj[labelField].toString();
@@ -902,8 +898,7 @@ QString generateSelectField(const QJsonObject &spec)
             escapedVal.replace("\\", "\\\\");
             escapedVal.replace("\"", "\\\"");
 
-            items << QStringLiteral("{\"value\": \"%1\", \"label\": \"%2\"}")
-                         .arg(escapedVal, escapedLbl);
+            items << QStringLiteral("{\"value\": \"%1\", \"label\": \"%2\"}").arg(escapedVal, escapedLbl);
         }
     }
 
@@ -930,7 +925,7 @@ QString generateSelectField(const QJsonObject &spec)
         .arg(optionsStr);
 }
 
-QString generateMultiSelectField(const QJsonObject &spec)
+QString generateMultiSelectField(const QJsonObject& spec)
 {
     QString label = spec["label"].toString("");
     bool required = spec["required"].toBool(false);
@@ -941,7 +936,7 @@ QString generateMultiSelectField(const QJsonObject &spec)
     QStringList items;
     if (spec.contains("source_data") && spec["source_data"].isArray())
     {
-        for (const QJsonValue &v : spec["source_data"].toArray())
+        for (const QJsonValue& v : spec["source_data"].toArray())
         {
             QJsonObject obj = v.toObject();
             QString lbl = obj[labelField].toString();
@@ -958,8 +953,7 @@ QString generateMultiSelectField(const QJsonObject &spec)
             escapedVal.replace("\\", "\\\\");
             escapedVal.replace("\"", "\\\"");
 
-            items << QStringLiteral("{\"value\": \"%1\", \"label\": \"%2\"}")
-                         .arg(escapedVal, escapedLbl);
+            items << QStringLiteral("{\"value\": \"%1\", \"label\": \"%2\"}").arg(escapedVal, escapedLbl);
         }
     }
 
@@ -991,85 +985,86 @@ QString generateProjectList(const QJsonObject& spec)
     QString widgetId = spec["id"].toString("mastergraphs_list");
     QString callbackId = "projectlist_" + widgetId;
 
-    return QString(
-        "ColumnLayout {\n"
-        "    id: projectListRoot_%1\n"
-        "    Layout.fillWidth: true\n"
-        "    Layout.maximumWidth: 800\n"
-        "    spacing: 12\n"
-        "    property var editableProjects: []\n"
-        "    property var viewableProjects: []\n"
-        "    property bool loading: true\n"
-        "    property string __callbackId: \"%2\"\n"
-        "\n"
-        "    Component.onCompleted: {\n"
-        "        if (widgetBridge) {\n"
-        "            widgetBridge.loadProjectList(projectListRoot_%1.__callbackId)\n"
-        "        }\n"
-        "    }\n"
-        "\n"
-        "    Connections {\n"
-        "        target: widgetBridge\n"
-        "        function onProjectListLoaded(callbackId, editable, viewable) {\n"
-        "            if (callbackId !== projectListRoot_%1.__callbackId) return\n"
-        "            projectListRoot_%1.editableProjects = editable\n"
-        "            projectListRoot_%1.viewableProjects = viewable\n"
-        "            projectListRoot_%1.loading = false\n"
-        "        }\n"
-        "    }\n"
-        "\n"
-        "    BusyIndicator {\n"
-        "        visible: projectListRoot_%1.loading\n"
-        "        running: projectListRoot_%1.loading\n"
-        "        Layout.alignment: Qt.AlignHCenter\n"
-        "    }\n"
-        "\n"
-        "    Text {\n"
-        "        visible: !projectListRoot_%1.loading && projectListRoot_%1.editableProjects.length === 0 && projectListRoot_%1.viewableProjects.length === 0\n"
-        "        text: 'Нет доступных проектов'\n"
-        "        color: Colors.textSecondary\n"
-        "        font.pixelSize: GlobalSettings.fontSize\n"
-        "    }\n"
-        "\n"
-        "    Text {\n"
-        "        visible: projectListRoot_%1.editableProjects.length > 0\n"
-        "        text: 'Редактируемые'\n"
-        "        color: Colors.text\n"
-        "        font.pixelSize: GlobalSettings.fontSize + 4\n"
-        "        font.bold: true\n"
-        "    }\n"
-        "\n"
-        "    Repeater {\n"
-        "        model: projectListRoot_%1.editableProjects\n"
-        "        delegate: Button {\n"
-        "            Layout.fillWidth: true\n"
-        "            Layout.preferredHeight: 40\n"
-        "            text: modelData.title\n"
-        "            onClicked: {\n"
-        "                if (widgetBridge) widgetBridge.openGanttEditor(modelData.project_id, false)\n"
-        "            }\n"
-        "        }\n"
-        "    }\n"
-        "\n"
-        "    Text {\n"
-        "        visible: projectListRoot_%1.viewableProjects.length > 0\n"
-        "        text: 'Доступные для просмотра'\n"
-        "        color: Colors.text\n"
-        "        font.pixelSize: GlobalSettings.fontSize + 4\n"
-        "        font.bold: true\n"
-        "    }\n"
-        "\n"
-        "    Repeater {\n"
-        "        model: projectListRoot_%1.viewableProjects\n"
-        "        delegate: Button {\n"
-        "            Layout.fillWidth: true\n"
-        "            Layout.preferredHeight: 40\n"
-        "            text: modelData.title\n"
-        "            onClicked: {\n"
-        "                if (widgetBridge) widgetBridge.openGanttEditor(modelData.project_id, true)\n"
-        "            }\n"
-        "        }\n"
-        "    }\n"
-        "}\n"
-    ).arg(widgetId).arg(callbackId);
+    return QString("ColumnLayout {\n"
+                   "    id: projectListRoot_%1\n"
+                   "    Layout.fillWidth: true\n"
+                   "    Layout.maximumWidth: 800\n"
+                   "    spacing: 12\n"
+                   "    property var editableProjects: []\n"
+                   "    property var viewableProjects: []\n"
+                   "    property bool loading: true\n"
+                   "    property string __callbackId: \"%2\"\n"
+                   "\n"
+                   "    Component.onCompleted: {\n"
+                   "        if (widgetBridge) {\n"
+                   "            widgetBridge.loadProjectList(projectListRoot_%1.__callbackId)\n"
+                   "        }\n"
+                   "    }\n"
+                   "\n"
+                   "    Connections {\n"
+                   "        target: widgetBridge\n"
+                   "        function onProjectListLoaded(callbackId, editable, viewable) {\n"
+                   "            if (callbackId !== projectListRoot_%1.__callbackId) return\n"
+                   "            projectListRoot_%1.editableProjects = editable\n"
+                   "            projectListRoot_%1.viewableProjects = viewable\n"
+                   "            projectListRoot_%1.loading = false\n"
+                   "        }\n"
+                   "    }\n"
+                   "\n"
+                   "    BusyIndicator {\n"
+                   "        visible: projectListRoot_%1.loading\n"
+                   "        running: projectListRoot_%1.loading\n"
+                   "        Layout.alignment: Qt.AlignHCenter\n"
+                   "    }\n"
+                   "\n"
+                   "    Text {\n"
+                   "        visible: !projectListRoot_%1.loading && projectListRoot_%1.editableProjects.length === 0 && "
+                   "projectListRoot_%1.viewableProjects.length === 0\n"
+                   "        text: 'Нет доступных проектов'\n"
+                   "        color: Colors.textSecondary\n"
+                   "        font.pixelSize: GlobalSettings.fontSize\n"
+                   "    }\n"
+                   "\n"
+                   "    Text {\n"
+                   "        visible: projectListRoot_%1.editableProjects.length > 0\n"
+                   "        text: 'Редактируемые'\n"
+                   "        color: Colors.text\n"
+                   "        font.pixelSize: GlobalSettings.fontSize + 4\n"
+                   "        font.bold: true\n"
+                   "    }\n"
+                   "\n"
+                   "    Repeater {\n"
+                   "        model: projectListRoot_%1.editableProjects\n"
+                   "        delegate: Button {\n"
+                   "            Layout.fillWidth: true\n"
+                   "            Layout.preferredHeight: 40\n"
+                   "            text: modelData.title\n"
+                   "            onClicked: {\n"
+                   "                if (widgetBridge) widgetBridge.openGanttEditor(modelData.project_id, false)\n"
+                   "            }\n"
+                   "        }\n"
+                   "    }\n"
+                   "\n"
+                   "    Text {\n"
+                   "        visible: projectListRoot_%1.viewableProjects.length > 0\n"
+                   "        text: 'Доступные для просмотра'\n"
+                   "        color: Colors.text\n"
+                   "        font.pixelSize: GlobalSettings.fontSize + 4\n"
+                   "        font.bold: true\n"
+                   "    }\n"
+                   "\n"
+                   "    Repeater {\n"
+                   "        model: projectListRoot_%1.viewableProjects\n"
+                   "        delegate: Button {\n"
+                   "            Layout.fillWidth: true\n"
+                   "            Layout.preferredHeight: 40\n"
+                   "            text: modelData.title\n"
+                   "            onClicked: {\n"
+                   "                if (widgetBridge) widgetBridge.openGanttEditor(modelData.project_id, true)\n"
+                   "            }\n"
+                   "        }\n"
+                   "    }\n"
+                   "}\n")
+        .arg(widgetId)
+        .arg(callbackId);
 }

@@ -1,9 +1,10 @@
 #ifndef APPCORE_H
 #define APPCORE_H
 
+#include "TokenRefreshServer.h"
+
 #include <QObject>
 #include <memory>
-#include "TokenRefreshServer.h"
 
 class QQmlEngine;
 class DataManager;
@@ -20,17 +21,17 @@ class AppCore : public QObject
 {
     Q_OBJECT
 
-  public:
-    explicit AppCore(QQmlEngine *engine, QObject *parent = nullptr);
+public:
+    explicit AppCore(QQmlEngine* engine, QObject* parent = nullptr);
     ~AppCore();
 
     void init();
 
-    DataManager *dataManager() const
+    DataManager* dataManager() const
     {
         return m_dataManager;
     }
-    JsonUiRenderer *renderer() const
+    JsonUiRenderer* renderer() const
     {
         return m_renderer;
     }
@@ -41,10 +42,10 @@ class AppCore : public QObject
 
     Q_INVOKABLE void applyFontSize(int fontSize);
 
-  private:
-    QQmlEngine *m_engine;
-    DataManager *m_dataManager = nullptr;
-    JsonUiRenderer *m_renderer = nullptr;
+private:
+    QQmlEngine* m_engine;
+    DataManager* m_dataManager = nullptr;
+    JsonUiRenderer* m_renderer = nullptr;
 
     TokenRefreshServer* m_tokenRefreshServer = nullptr;
 

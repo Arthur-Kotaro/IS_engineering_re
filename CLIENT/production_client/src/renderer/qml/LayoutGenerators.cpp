@@ -1,7 +1,7 @@
 #include <QJsonObject>
 #include <QString>
 
-QString generateVBoxLayout(const QJsonObject &spec)
+QString generateVBoxLayout(const QJsonObject& spec)
 {
     return QString("ColumnLayout {\n"
                    "    Layout.fillWidth: true\n"
@@ -9,7 +9,7 @@ QString generateVBoxLayout(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateHBoxLayout(const QJsonObject &spec)
+QString generateHBoxLayout(const QJsonObject& spec)
 {
     return QString("RowLayout {\n"
                    "    Layout.fillWidth: true\n"
@@ -17,7 +17,7 @@ QString generateHBoxLayout(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateGridLayout(const QJsonObject &spec)
+QString generateGridLayout(const QJsonObject& spec)
 {
     return QString("GridLayout {\n"
                    "    Layout.fillWidth: true\n"
@@ -26,7 +26,7 @@ QString generateGridLayout(const QJsonObject &spec)
                    "}\n");
 }
 
-QString generateGroupBox(const QJsonObject &spec)
+QString generateGroupBox(const QJsonObject& spec)
 {
     QString title = spec["title"].toString("Group");
     QString widgetId = spec["id"].toString();

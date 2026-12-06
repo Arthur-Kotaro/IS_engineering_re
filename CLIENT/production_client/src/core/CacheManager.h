@@ -6,10 +6,10 @@
 
 class CacheManager
 {
-  public:
+public:
     CacheManager();
-    bool loadLastModifiedDates(QMap<int, QDateTime> &dates);
-    bool saveLastModifiedDates(const QMap<int, QDateTime> &dates);
+    bool loadLastModifiedDates(QMap<int, QDateTime>& dates);
+    bool saveLastModifiedDates(const QMap<int, QDateTime>& dates);
 };
 
 #endif // CACHEMANAGER_H

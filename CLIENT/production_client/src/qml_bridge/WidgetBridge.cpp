@@ -18,20 +18,18 @@
 #include <QProcess>
 #include <QQuickItem>
 #include <QQuickWindow>
-#include <QUrl>
 #include <QSet>
+#include <QUrl>
 
-WidgetBridge::WidgetBridge(QObject *parent)
-    : QObject(parent), m_networkManager(new QNetworkAccessManager(this))
+WidgetBridge::WidgetBridge(QObject* parent) : QObject(parent), m_networkManager(new QNetworkAccessManager(this))
 {
     qDebug() << "WidgetBridge initialized";
-    connect(m_networkManager, &QNetworkAccessManager::finished, this,
-            &WidgetBridge::onNetworkReplyFinished);
+    connect(m_networkManager, &QNetworkAccessManager::finished, this, &WidgetBridge::onNetworkReplyFinished);
 }
 
 WidgetBridge::~WidgetBridge() {}
 
-void WidgetBridge::setDataManager(DataManager *dataManager)
+void WidgetBridge::setDataManager(DataManager* dataManager)
 {
     if (m_dataManager != dataManager)
     {
@@ -44,7 +42,7 @@ void WidgetBridge::setDataManager(DataManager *dataManager)
     }
 }
 
-void WidgetBridge::setRenderer(JsonUiRenderer *renderer)
+void WidgetBridge::setRenderer(JsonUiRenderer* renderer)
 {
     if (m_renderer != renderer)
     {
@@ -56,7 +54,7 @@ void WidgetBridge::setRenderer(JsonUiRenderer *renderer)
     }
 }
 
-void WidgetBridge::loadInterface(const QString &jsonPath)
+void WidgetBridge::loadInterface(const QString& jsonPath)
 {
     QFile file(jsonPath);
     if (!file.open(QIODevice::ReadOnly))
@@ -70,7 +68,7 @@ void WidgetBridge::loadInterface(const QString &jsonPath)
     loadInterfaceFromJson(QString::fromUtf8(data));
 }
 
-void WidgetBridge::loadInterfaceFromJson(const QString &jsonString)
+void WidgetBridge::loadInterfaceFromJson(const QString& jsonString)
 {
     QJsonParseError parseError;
     QJsonDocument doc = QJsonDocument::fromJson(jsonString.toUtf8(), &parseError);
@@ -89,13 +87,13 @@ void WidgetBridge::loadInterfaceFromJson(const QString &jsonString)
 
     m_currentInterface = doc.object();
 
-    QQuickItem *container = nullptr;
+    QQuickItem* container = nullptr;
     auto windows = QGuiApplication::topLevelWindows();
     for (auto window : windows)
     {
-        if (auto quickWindow = qobject_cast<QQuickWindow *>(window))
+        if (auto quickWindow = qobject_cast<QQuickWindow*>(window))
         {
-            container = quickWindow->findChild<QQuickItem *>("interfaceContainer");
+            container = quickWindow->findChild<QQuickItem*>("interfaceContainer");
             if (container)
             {
                 break;
@@ -126,7 +124,7 @@ void WidgetBridge::loadInterfaceFromJson(const QString &jsonString)
     }
 }
 
-void WidgetBridge::requestWidgetData(const QString &widgetId, const QJsonObject &spec)
+void WidgetBridge::requestWidgetData(const QString& widgetId, const QJsonObject& spec)
 {
     if (!m_dataManager)
     {
@@ -136,7 +134,7 @@ void WidgetBridge::requestWidgetData(const QString &widgetId, const QJsonObject 
     m_dataManager->requestData(widgetId, spec);
 }
 
-void WidgetBridge::sendWidgetInput(const QString &widgetId, const QJsonObject &input)
+void WidgetBridge::sendWidgetInput(const QString& widgetId, const QJsonObject& input)
 {
     if (!m_dataManager)
     {
@@ -169,7 +167,7 @@ void WidgetBridge::sendWidgetInput(const QString &widgetId, const QJsonObject &i
     }
 }
 
-void WidgetBridge::setParameter(const QString &name, const QString &value)
+void WidgetBridge::setParameter(const QString& name, const QString& value)
 {
     if (m_dataManager)
     {
@@ -177,7 +175,7 @@ void WidgetBridge::setParameter(const QString &name, const QString &value)
     }
 }
 
-void WidgetBridge::setParameters(const QJsonObject &params)
+void WidgetBridge::setParameters(const QJsonObject& params)
 {
     for (auto it = params.begin(); it != params.end(); ++it)
     {
@@ -185,7 +183,7 @@ void WidgetBridge::setParameters(const QJsonObject &params)
     }
 }
 
-void WidgetBridge::refreshWidget(const QString &widgetId)
+void WidgetBridge::refreshWidget(const QString& widgetId)
 {
     Q_UNUSED(widgetId);
     if (m_renderer)
@@ -206,7 +204,7 @@ void WidgetBridge::refreshAllWidgets()
 // HTTP-запросы с поддержкой refresh токена (через IPC callback)
 // ============================================================
 
-void WidgetBridge::executeRequest(const PendingRequest &req)
+void WidgetBridge::executeRequest(const PendingRequest& req)
 {
     QNetworkRequest request;
     request.setUrl(QUrl(req.url));
@@ -216,7 +214,7 @@ void WidgetBridge::executeRequest(const PendingRequest &req)
         request.setRawHeader("Authorization", ("Bearer " + m_currentToken).toUtf8());
     }
 
-    QNetworkReply *reply = nullptr;
+    QNetworkReply* reply = nullptr;
     if (req.method == "GET")
     {
         reply = m_networkManager->get(request);
@@ -249,17 +247,15 @@ void WidgetBridge::executeRequest(const PendingRequest &req)
     }
 }
 
-void WidgetBridge::enqueueAfterRefresh(const PendingRequest &req)
+void WidgetBridge::enqueueAfterRefresh(const PendingRequest& req)
 {
     m_pendingAfterRefresh.append(req);
-    qDebug() << "WidgetBridge: request queued after refresh, queue size ="
-             << m_pendingAfterRefresh.size();
+    qDebug() << "WidgetBridge: request queued after refresh, queue size =" << m_pendingAfterRefresh.size();
 }
 
 void WidgetBridge::onTokenRefreshed(const QString& newAccessToken)
 {
-    qDebug() << "WidgetBridge: token refreshed, resuming queue (size ="
-             << m_pendingAfterRefresh.size() << ")";
+    qDebug() << "WidgetBridge: token refreshed, resuming queue (size =" << m_pendingAfterRefresh.size() << ")";
     m_currentToken = newAccessToken;
     if (m_dataManager)
     {
@@ -268,7 +264,7 @@ void WidgetBridge::onTokenRefreshed(const QString& newAccessToken)
     m_refreshing = false;
     QList<PendingRequest> queue = m_pendingAfterRefresh;
     m_pendingAfterRefresh.clear();
-    for (const auto &req : queue)
+    for (const auto& req : queue)
     {
         executeRequest(req);
     }
@@ -280,14 +276,13 @@ void WidgetBridge::onTokenRefreshFailed()
     m_refreshing = false;
     QList<PendingRequest> queue = m_pendingAfterRefresh;
     m_pendingAfterRefresh.clear();
-    for (const auto &req : queue)
+    for (const auto& req : queue)
     {
         emit httpResponse(req.callbackId, 401, "{\"detail\":\"Session expired\"}");
     }
 }
 
-void WidgetBridge::httpRequest(const QString &url, const QString &method, const QString &token,
-                               const QString &body, const QString &callbackId)
+void WidgetBridge::httpRequest(const QString& url, const QString& method, const QString& token, const QString& body, const QString& callbackId)
 {
     qDebug() << "WidgetBridge: httpRequest" << method << url << "callbackId:" << callbackId;
 
@@ -311,7 +306,7 @@ void WidgetBridge::httpRequest(const QString &url, const QString &method, const 
     executeRequest(req);
 }
 
-void WidgetBridge::onNetworkReplyFinished(QNetworkReply *reply)
+void WidgetBridge::onNetworkReplyFinished(QNetworkReply* reply)
 {
     if (!reply)
     {
@@ -324,8 +319,7 @@ void WidgetBridge::onNetworkReplyFinished(QNetworkReply *reply)
     int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     QByteArray data = reply->readAll();
 
-    qDebug() << "WidgetBridge: onNetworkReplyFinished - callbackId:" << req.callbackId
-             << "status:" << status << "isWorkflow:" << req.isWorkflow;
+    qDebug() << "WidgetBridge: onNetworkReplyFinished - callbackId:" << req.callbackId << "status:" << status << "isWorkflow:" << req.isWorkflow;
 
     // 401 Token expired → refresh
     if (status == 401)
@@ -376,7 +370,7 @@ void WidgetBridge::onNetworkReplyFinished(QNetworkReply *reply)
     reply->deleteLater();
 }
 
-void WidgetBridge::renderPage(const QJsonObject &uiData, QQuickItem *container)
+void WidgetBridge::renderPage(const QJsonObject& uiData, QQuickItem* container)
 {
     if (m_renderer && container)
     {
@@ -388,7 +382,7 @@ void WidgetBridge::renderPage(const QJsonObject &uiData, QQuickItem *container)
     }
 }
 
-QJsonObject WidgetBridge::normalizeArrayValues(const QJsonObject &body)
+QJsonObject WidgetBridge::normalizeArrayValues(const QJsonObject& body)
 {
     QJsonObject normalizedBody;
     for (auto it = body.begin(); it != body.end(); ++it)
@@ -406,7 +400,7 @@ QJsonObject WidgetBridge::normalizeArrayValues(const QJsonObject &body)
                 {
                     QJsonArray arr = doc.array();
                     QJsonArray normalized;
-                    for (const QJsonValue &v : arr)
+                    for (const QJsonValue& v : arr)
                     {
                         if (v.isString())
                         {
@@ -436,8 +430,7 @@ QJsonObject WidgetBridge::normalizeArrayValues(const QJsonObject &body)
     return normalizedBody;
 }
 
-void WidgetBridge::sendWorkflowEvent(const QString &widgetId, const QString &eventType,
-                                     const QJsonObject &data)
+void WidgetBridge::sendWorkflowEvent(const QString& widgetId, const QString& eventType, const QJsonObject& data)
 {
     qDebug() << "WidgetBridge: sendWorkflowEvent widget=" << widgetId << "type=" << eventType;
 
@@ -471,7 +464,7 @@ void WidgetBridge::sendWorkflowEvent(const QString &widgetId, const QString &eve
     executeRequest(req);
 }
 
-QString WidgetBridge::getParameter(const QString &name) const
+QString WidgetBridge::getParameter(const QString& name) const
 {
     if (!m_dataManager)
     {
@@ -480,8 +473,7 @@ QString WidgetBridge::getParameter(const QString &name) const
     return m_dataManager->getParameter(name);
 }
 
-void WidgetBridge::submitForm(const QString &endpoint, const QString &method,
-                              const QJsonObject &body, const QString &callbackId)
+void WidgetBridge::submitForm(const QString& endpoint, const QString& method, const QJsonObject& body, const QString& callbackId)
 {
     if (!m_dataManager)
     {
@@ -519,7 +511,7 @@ void WidgetBridge::submitForm(const QString &endpoint, const QString &method,
     executeRequest(req);
 }
 
-void WidgetBridge::setAccessToken(const QString &token)
+void WidgetBridge::setAccessToken(const QString& token)
 {
     m_currentToken = token;
     if (m_dataManager)
@@ -528,7 +520,7 @@ void WidgetBridge::setAccessToken(const QString &token)
     }
 }
 
-void WidgetBridge::setCurrentSessionId(const QString &sessionId)
+void WidgetBridge::setCurrentSessionId(const QString& sessionId)
 {
     m_currentSessionId = sessionId;
 }
@@ -549,26 +541,25 @@ void WidgetBridge::openGanttEditor(int projectId, bool isReadOnly)
 
 void WidgetBridge::launchGanttEditor(int projectId, bool isReadOnly)
 {
-    qDebug() << "WidgetBridge::launchGanttEditor: projectId=" << projectId
-    << "readOnly=" << isReadOnly;
+    qDebug() << "WidgetBridge::launchGanttEditor: projectId=" << projectId << "readOnly=" << isReadOnly;
 
     QString appDir = QCoreApplication::applicationDirPath();
     QStringList candidates;
-    #ifdef Q_OS_WIN
-    candidates << appDir + "/gantt_editor.exe"
-    << appDir + "/gantt_editor/gantt_editor.exe"
-    << appDir + "/../gantt_editor/gantt_editor.exe";
-    #else
-    candidates << appDir + "/gantt_editor"
-    << appDir + "/gantt_editor/gantt_editor"
-    << appDir + "/../gantt_editor/gantt_editor";
-    #endif
+#ifdef Q_OS_WIN
+    candidates << appDir + "/gantt_editor.exe" << appDir + "/gantt_editor/gantt_editor.exe" << appDir + "/../gantt_editor/gantt_editor.exe";
+#else
+    candidates << appDir + "/gantt_editor" << appDir + "/gantt_editor/gantt_editor" << appDir + "/../gantt_editor/gantt_editor";
+#endif
 
     QString program;
     for (const QString& c : candidates)
     {
         QFileInfo fi(c);
-        if (fi.exists() && fi.isFile() && fi.isExecutable()) { program = c; break; }
+        if (fi.exists() && fi.isFile() && fi.isExecutable())
+        {
+            program = c;
+            break;
+        }
     }
     if (program.isEmpty())
     {
@@ -579,15 +570,16 @@ void WidgetBridge::launchGanttEditor(int projectId, bool isReadOnly)
 
     QStringList arguments;
     arguments << "--mode=master"
-    << "--project-id=" + QString::number(projectId);
-    if (isReadOnly) arguments << "--read-only";
+              << "--project-id=" + QString::number(projectId);
+    if (isReadOnly)
+        arguments << "--read-only";
 
-    if (!m_currentToken.isEmpty()) {
-        QString tokenFile = QString("/tmp/gantt_token_master_%1_%2.txt")
-        .arg(projectId)
-        .arg(QDateTime::currentMSecsSinceEpoch());
+    if (!m_currentToken.isEmpty())
+    {
+        QString tokenFile = QString("/tmp/gantt_token_master_%1_%2.txt").arg(projectId).arg(QDateTime::currentMSecsSinceEpoch());
         QFile f(tokenFile);
-        if (f.open(QIODevice::WriteOnly)) {
+        if (f.open(QIODevice::WriteOnly))
+        {
             f.write(m_currentToken.toUtf8());
             f.close();
             arguments << "--token-file=" + tokenFile;
@@ -600,35 +592,41 @@ void WidgetBridge::launchGanttEditor(int projectId, bool isReadOnly)
 
 int WidgetBridge::extractUserIdFromToken() const
 {
-    if (m_currentToken.isEmpty()) return 0;
+    if (m_currentToken.isEmpty())
+        return 0;
     QStringList parts = m_currentToken.split('.');
-    if (parts.size() != 3) return 0;
+    if (parts.size() != 3)
+        return 0;
 
     QByteArray payloadB64 = parts[1].toUtf8();
     payloadB64.replace('-', '+').replace('_', '/');
-    while (payloadB64.size() % 4) payloadB64.append('=');
+    while (payloadB64.size() % 4)
+        payloadB64.append('=');
 
     QByteArray payload = QByteArray::fromBase64(payloadB64);
     QJsonParseError err;
     QJsonDocument doc = QJsonDocument::fromJson(payload, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject()) return 0;
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return 0;
 
     return doc.object().value("user_id").toInt(0);
 }
 
-void WidgetBridge::loadProjectList(const QString &callbackId)
+void WidgetBridge::loadProjectList(const QString& callbackId)
 {
     int userId = extractUserIdFromToken();
-    if (userId == 0) {
+    if (userId == 0)
+    {
         emit projectListLoaded(callbackId, QJsonArray(), QJsonArray());
         return;
     }
 
     const QString baseUrl = "http://localhost:8001/api/v1/projects/list-with-access";
 
-    QNetworkAccessManager *localNam = new QNetworkAccessManager(this);
+    QNetworkAccessManager* localNam = new QNetworkAccessManager(this);
 
-    auto makeRequest = [this, localNam, userId](const QString &url) -> QNetworkReply* {
+    auto makeRequest = [this, localNam, userId](const QString& url) -> QNetworkReply*
+    {
         QNetworkRequest req{QUrl(url)};
         if (!m_currentToken.isEmpty())
             req.setRawHeader("Authorization", ("Bearer " + m_currentToken).toUtf8());
@@ -638,50 +636,59 @@ void WidgetBridge::loadProjectList(const QString &callbackId)
 
     QNetworkReply* replyEdit = makeRequest(baseUrl + "?permission=edit_mastergraphic");
 
-    connect(replyEdit, &QNetworkReply::finished, this,
-            [this, localNam, replyEdit, baseUrl, callbackId]() {
+    connect(replyEdit,
+            &QNetworkReply::finished,
+            this,
+            [this, localNam, replyEdit, baseUrl, callbackId]()
+            {
+                QByteArray replyEditData = replyEdit->readAll();
+                int userId = extractUserIdFromToken();
 
-        QByteArray replyEditData = replyEdit->readAll();
-        int userId = extractUserIdFromToken();
+                QJsonArray editable;
+                if (replyEdit->error() == QNetworkReply::NoError)
+                {
+                    QJsonDocument doc = QJsonDocument::fromJson(replyEditData);
+                    if (doc.isArray())
+                        editable = doc.array();
+                }
+                replyEdit->deleteLater();
 
-        QJsonArray editable;
-        if (replyEdit->error() == QNetworkReply::NoError) {
-            QJsonDocument doc = QJsonDocument::fromJson(replyEditData);
-            if (doc.isArray()) editable = doc.array();
-        }
-        replyEdit->deleteLater();
+                QNetworkRequest req2{QUrl(baseUrl + "?permission=view_project")};
+                if (!m_currentToken.isEmpty())
+                    req2.setRawHeader("Authorization", ("Bearer " + m_currentToken).toUtf8());
+                req2.setRawHeader("X-User-ID", QByteArray::number(userId));
 
-        QNetworkRequest req2{QUrl(baseUrl + "?permission=view_project")};
-        if (!m_currentToken.isEmpty())
-            req2.setRawHeader("Authorization", ("Bearer " + m_currentToken).toUtf8());
-        req2.setRawHeader("X-User-ID", QByteArray::number(userId));
+                QNetworkReply* replyView = localNam->get(req2);
+                connect(replyView,
+                        &QNetworkReply::finished,
+                        this,
+                        [this, localNam, replyView, editable, callbackId]()
+                        {
+                            QByteArray replyViewData = replyView->readAll();
 
-        QNetworkReply* replyView = localNam->get(req2);
-        connect(replyView, &QNetworkReply::finished, this,
-                [this, localNam, replyView, editable, callbackId]() {
+                            QJsonArray all;
+                            if (replyView->error() == QNetworkReply::NoError)
+                            {
+                                QJsonDocument doc = QJsonDocument::fromJson(replyViewData);
+                                if (doc.isArray())
+                                    all = doc.array();
+                            }
 
-            QByteArray replyViewData = replyView->readAll();
+                            QSet<int> editIds;
+                            for (const auto& v : editable)
+                                editIds.insert(v.toObject().value("project_id").toInt());
 
-            QJsonArray all;
-            if (replyView->error() == QNetworkReply::NoError) {
-                QJsonDocument doc = QJsonDocument::fromJson(replyViewData);
-                if (doc.isArray()) all = doc.array();
-            }
+                            QJsonArray viewable;
+                            for (const auto& v : all)
+                            {
+                                if (!editIds.contains(v.toObject().value("project_id").toInt()))
+                                    viewable.append(v);
+                            }
 
-            QSet<int> editIds;
-            for (const auto &v : editable)
-                editIds.insert(v.toObject().value("project_id").toInt());
+                            emit projectListLoaded(callbackId, editable, viewable);
 
-            QJsonArray viewable;
-            for (const auto &v : all) {
-                if (!editIds.contains(v.toObject().value("project_id").toInt()))
-                    viewable.append(v);
-            }
-
-            emit projectListLoaded(callbackId, editable, viewable);
-
-            replyView->deleteLater();
-            localNam->deleteLater();
-        });
-    });
+                            replyView->deleteLater();
+                            localNam->deleteLater();
+                        });
+            });
 }

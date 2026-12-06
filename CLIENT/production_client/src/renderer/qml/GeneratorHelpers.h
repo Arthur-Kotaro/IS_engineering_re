@@ -6,7 +6,7 @@
 #include <QString>
 #include <QStringList>
 
-void parseChartData(const QJsonObject &spec, QJsonArray &values, QStringList &labels);
+void parseChartData(const QJsonObject& spec, QJsonArray& values, QStringList& labels);
 QString generateColorArray(int size);
 
 #endif // GENERATORHELPERS_H

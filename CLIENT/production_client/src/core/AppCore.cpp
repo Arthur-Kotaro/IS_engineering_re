@@ -1,11 +1,11 @@
 #include "AppCore.h"
 
+#include "TokenRefreshServer.h"
 #include "core/DataManager.h"
 #include "renderer/JsonUiRenderer.h"
 #include "userserviceclient/ApiClient.h"
 #include "userserviceclient/AuthService.h"
 #include "userserviceclient/TokenManager.h"
-#include "TokenRefreshServer.h"
 
 #include <QDebug>
 #include <QFont>
@@ -18,7 +18,7 @@ std::shared_ptr<UsersService::ApiClient> AppCore::s_apiClient;
 std::shared_ptr<UsersService::AuthService> AppCore::s_authService;
 std::shared_ptr<UsersService::TokenManager> AppCore::s_tokenManager;
 
-AppCore::AppCore(QQmlEngine *engine, QObject *parent) : QObject(parent), m_engine(engine)
+AppCore::AppCore(QQmlEngine* engine, QObject* parent) : QObject(parent), m_engine(engine)
 {
     qDebug() << "AppCore created";
 }
@@ -45,34 +45,36 @@ void AppCore::init()
     m_tokenRefreshServer->listen();
 
     // После успешного логина — обновить refresh-токен в IPC-сервере
-    QObject::connect(s_authService.get(), &UsersService::AuthService::loginCompleted,
-                     [this](const UsersService::AuthResult& result) {
-                         if (result.success) {
+    QObject::connect(s_authService.get(),
+                     &UsersService::AuthService::loginCompleted,
+                     [this](const UsersService::AuthResult& result)
+                     {
+                         if (result.success)
+                         {
                              m_tokenRefreshServer->setCurrentRefreshToken(result.session.refreshToken);
-                             if (s_tokenManager) {
-                                 s_tokenManager->setTokens(result.session.accessToken,
-                                                           result.session.refreshToken);
+                             if (s_tokenManager)
+                             {
+                                 s_tokenManager->setTokens(result.session.accessToken, result.session.refreshToken);
                              }
-                             qDebug() << "[AppCore] login: currentRefreshToken set, length ="
-                             << result.session.refreshToken.length();
+                             qDebug() << "[AppCore] login: currentRefreshToken set, length =" << result.session.refreshToken.length();
                          }
                      });
 
     // После refresh — обновить currentRefreshToken и TokenManager
-    QObject::connect(s_authService.get(), &UsersService::AuthService::tokenRefreshed,
-                     [this](const QString& newAccess, const QString& newRefresh) {
+    QObject::connect(s_authService.get(),
+                     &UsersService::AuthService::tokenRefreshed,
+                     [this](const QString& newAccess, const QString& newRefresh)
+                     {
                          m_tokenRefreshServer->setCurrentRefreshToken(newRefresh);
-                         if (s_tokenManager) {
+                         if (s_tokenManager)
+                         {
                              s_tokenManager->setTokens(newAccess, newRefresh);
                          }
-                         qDebug() << "[AppCore] token refreshed: access.length ="
-                         << newAccess.length() << " refresh.length =" << newRefresh.length();
+                         qDebug() << "[AppCore] token refreshed: access.length =" << newAccess.length() << " refresh.length =" << newRefresh.length();
                      });
 
-    QObject::connect(s_authService.get(), &UsersService::AuthService::tokenRefreshed,
-                     m_tokenRefreshServer, &TokenRefreshServer::onTokenRefreshed);
-    QObject::connect(s_authService.get(), &UsersService::AuthService::sessionExpired,
-                     m_tokenRefreshServer, &TokenRefreshServer::onSessionExpired);
+    QObject::connect(s_authService.get(), &UsersService::AuthService::tokenRefreshed, m_tokenRefreshServer, &TokenRefreshServer::onTokenRefreshed);
+    QObject::connect(s_authService.get(), &UsersService::AuthService::sessionExpired, m_tokenRefreshServer, &TokenRefreshServer::onSessionExpired);
 
     m_dataManager = new DataManager(this);
 

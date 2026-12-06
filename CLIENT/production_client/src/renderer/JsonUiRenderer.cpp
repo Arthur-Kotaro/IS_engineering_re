@@ -14,9 +14,8 @@
 #include <QVariant>
 #include <functional>
 
-JsonUiRenderer::JsonUiRenderer(QQmlEngine *engine, QObject *parent)
-    : QObject(parent), m_engine(engine), m_factory(new QmlObjectFactory(engine, this)),
-      m_dataManager(new DataManager(this))
+JsonUiRenderer::JsonUiRenderer(QQmlEngine* engine, QObject* parent)
+    : QObject(parent), m_engine(engine), m_factory(new QmlObjectFactory(engine, this)), m_dataManager(new DataManager(this))
 {
     qDebug() << "========================================";
     qDebug() << "JsonUiRenderer::JsonUiRenderer()";
@@ -35,7 +34,7 @@ JsonUiRenderer::~JsonUiRenderer()
     qDebug() << "JsonUiRenderer::~JsonUiRenderer() - widgets count:" << m_widgets.size();
 }
 
-int JsonUiRenderer::getContentHeight(QQuickItem *item)
+int JsonUiRenderer::getContentHeight(QQuickItem* item)
 {
     if (!item)
         return 0;
@@ -48,12 +47,13 @@ int JsonUiRenderer::getContentHeight(QQuickItem *item)
     return height;
 }
 
-void JsonUiRenderer::scheduleHeightUpdate(QQuickItem *layoutItem)
+void JsonUiRenderer::scheduleHeightUpdate(QQuickItem* layoutItem)
 {
     if (!layoutItem)
         return;
 
-    QTimer::singleShot(0, this,
+    QTimer::singleShot(0,
+                       this,
                        [this, layoutItem]()
                        {
                            if (!layoutItem)
@@ -62,8 +62,8 @@ void JsonUiRenderer::scheduleHeightUpdate(QQuickItem *layoutItem)
                            layoutItem->polish();
                            layoutItem->update();
 
-                           QList<QQuickItem *> childItems = layoutItem->childItems();
-                           for (QQuickItem *child : childItems)
+                           QList<QQuickItem*> childItems = layoutItem->childItems();
+                           for (QQuickItem* child : childItems)
                            {
                                if (child)
                                {
@@ -86,13 +86,13 @@ void JsonUiRenderer::refreshContentHeight()
     }
 }
 
-void JsonUiRenderer::repaintCharts(QQuickItem *item)
+void JsonUiRenderer::repaintCharts(QQuickItem* item)
 {
     if (!item)
         return;
 
     auto children = item->childItems();
-    for (QQuickItem *child : children)
+    for (QQuickItem* child : children)
     {
         if (child)
         {
@@ -116,21 +116,20 @@ void JsonUiRenderer::refreshAllCharts()
     }
 }
 
-QQuickItem *JsonUiRenderer::findInnerLayout(QQuickItem *container, int depth)
+QQuickItem* JsonUiRenderer::findInnerLayout(QQuickItem* container, int depth)
 {
     if (!container)
         return nullptr;
 
-    if (container->inherits("QQuickColumnLayout") || container->inherits("QQuickRowLayout") ||
-        container->inherits("QQuickGridLayout"))
+    if (container->inherits("QQuickColumnLayout") || container->inherits("QQuickRowLayout") || container->inherits("QQuickGridLayout"))
     {
         return container;
     }
 
     auto children = container->childItems();
-    for (QQuickItem *child : children)
+    for (QQuickItem* child : children)
     {
-        QQuickItem *result = findInnerLayout(child, depth + 1);
+        QQuickItem* result = findInnerLayout(child, depth + 1);
         if (result)
         {
             return result;
@@ -140,13 +139,12 @@ QQuickItem *JsonUiRenderer::findInnerLayout(QQuickItem *container, int depth)
     return nullptr;
 }
 
-void JsonUiRenderer::updateLayout(QQuickItem *item)
+void JsonUiRenderer::updateLayout(QQuickItem* item)
 {
     if (!item)
         return;
 
-    if (item->inherits("QQuickColumnLayout") || item->inherits("QQuickRowLayout") ||
-        item->inherits("QQuickGridLayout"))
+    if (item->inherits("QQuickColumnLayout") || item->inherits("QQuickRowLayout") || item->inherits("QQuickGridLayout"))
     {
         item->polish();
         item->update();
@@ -159,7 +157,7 @@ void JsonUiRenderer::updateLayout(QQuickItem *item)
     emit layoutUpdated();
 }
 
-void JsonUiRenderer::render(const QJsonObject &root, QQuickItem *container)
+void JsonUiRenderer::render(const QJsonObject& root, QQuickItem* container)
 {
     qDebug() << "========================================";
     qDebug() << "JsonUiRenderer::render() START";
@@ -177,7 +175,7 @@ void JsonUiRenderer::render(const QJsonObject &root, QQuickItem *container)
     }
 
     auto children = container->childItems();
-    for (QQuickItem *child : children)
+    for (QQuickItem* child : children)
     {
         child->deleteLater();
     }
@@ -213,7 +211,7 @@ void JsonUiRenderer::render(const QJsonObject &root, QQuickItem *container)
         return;
     }
 
-    QObject *layoutObj = layoutComponent.create();
+    QObject* layoutObj = layoutComponent.create();
     if (!layoutObj)
     {
         qWarning() << "ERROR: Failed to create ColumnLayout object";
@@ -221,7 +219,7 @@ void JsonUiRenderer::render(const QJsonObject &root, QQuickItem *container)
         return;
     }
 
-    QQuickItem *layoutItem = qobject_cast<QQuickItem *>(layoutObj);
+    QQuickItem* layoutItem = qobject_cast<QQuickItem*>(layoutObj);
     if (!layoutItem)
     {
         qWarning() << "ERROR: Layout object is not QQuickItem";
@@ -248,13 +246,13 @@ void JsonUiRenderer::render(const QJsonObject &root, QQuickItem *container)
     qDebug() << "JsonUiRenderer::render() FINISHED (async)";
 }
 
-void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parentLayout)
+void JsonUiRenderer::renderWidgets(const QJsonArray& widgets, QQuickItem* parentLayout)
 {
     qDebug() << "  renderWidgets() called: widgets=" << widgets.size();
 
     for (int i = 0; i < widgets.size(); ++i)
     {
-        const QJsonValue &value = widgets[i];
+        const QJsonValue& value = widgets[i];
         if (!value.isObject())
             continue;
 
@@ -266,9 +264,7 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
 
         bool hasChildren = spec.contains("widgets") && spec["widgets"].isArray();
 
-        bool isContainer =
-            (type == "Card" || type == "Form" || type == "QGroupBox" || type == "QVBoxLayout" ||
-             type == "QHBoxLayout" || type == "QGridLayout");
+        bool isContainer = (type == "Card" || type == "Form" || type == "QGroupBox" || type == "QVBoxLayout" || type == "QHBoxLayout" || type == "QGridLayout");
 
         if (type == "Form")
         {
@@ -277,7 +273,7 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
             qDebug() << "      Form started - cleared form fields list";
         }
 
-        QObject *widget = m_factory->create(type, spec, parentLayout);
+        QObject* widget = m_factory->create(type, spec, parentLayout);
 
         if (!widget)
         {
@@ -291,12 +287,12 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
             emit widgetCreated(id, widget);
         }
 
-        QQuickItem *containerItem = qobject_cast<QQuickItem *>(widget);
-        QQuickItem *targetParent = containerItem;
+        QQuickItem* containerItem = qobject_cast<QQuickItem*>(widget);
+        QQuickItem* targetParent = containerItem;
 
         if (containerItem)
         {
-            QQuickItem *innerLayout = findInnerLayout(containerItem, 0);
+            QQuickItem* innerLayout = findInnerLayout(containerItem, 0);
             if (innerLayout)
             {
                 targetParent = innerLayout;
@@ -324,8 +320,7 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
                     QJsonObject field = fields[j].toObject();
                     QString fieldType = field["type"].toString();
                     QString fieldName = field["field"].toString();
-                    QString fieldId =
-                        fieldName.isEmpty() ? (id + "_field_" + QString::number(j)) : fieldName;
+                    QString fieldId = fieldName.isEmpty() ? (id + "_field_" + QString::number(j)) : fieldName;
 
                     QJsonObject fieldSpec;
                     fieldSpec["id"] = fieldId;
@@ -374,19 +369,18 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
                         widgetType = "TextField";
                     }
 
-                    QObject *fieldWidget = m_factory->create(widgetType, fieldSpec, targetParent);
+                    QObject* fieldWidget = m_factory->create(widgetType, fieldSpec, targetParent);
                     if (fieldWidget)
                     {
-                        QQuickItem *fieldItem = qobject_cast<QQuickItem *>(fieldWidget);
+                        QQuickItem* fieldItem = qobject_cast<QQuickItem*>(fieldWidget);
                         if (fieldItem)
                         {
                             fieldItem->setParentItem(targetParent);
 
                             // Ищем внутри созданного виджета тот Item,
                             // у которого есть property "fieldIsValid".
-                            QQuickItem *validatable = nullptr;
-                            std::function<void(QQuickItem *)> findValidatable =
-                                [&](QQuickItem *item)
+                            QQuickItem* validatable = nullptr;
+                            std::function<void(QQuickItem*)> findValidatable = [&](QQuickItem* item)
                             {
                                 if (!item || validatable)
                                     return;
@@ -395,7 +389,7 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
                                     validatable = item;
                                     return;
                                 }
-                                for (QQuickItem *child : item->childItems())
+                                for (QQuickItem* child : item->childItems())
                                 {
                                     findValidatable(child);
                                 }
@@ -405,15 +399,12 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
                             if (validatable)
                             {
                                 m_currentFormFields.append(validatable);
-                                QObject::connect(validatable, SIGNAL(fieldValidationChanged(bool)),
-                                                 this, SLOT(onFieldValidationChanged(bool)));
-                                qDebug() << "        Connected validatable field:" << fieldId
-                                         << "class=" << validatable->metaObject()->className();
+                                QObject::connect(validatable, SIGNAL(fieldValidationChanged(bool)), this, SLOT(onFieldValidationChanged(bool)));
+                                qDebug() << "        Connected validatable field:" << fieldId << "class=" << validatable->metaObject()->className();
                             }
                             else
                             {
-                                qWarning()
-                                    << "        No validatable item found for field:" << fieldId;
+                                qWarning() << "        No validatable item found for field:" << fieldId;
                             }
                         }
                     }
@@ -438,10 +429,10 @@ void JsonUiRenderer::renderWidgets(const QJsonArray &widgets, QQuickItem *parent
             buttonSpec["form_method"] = submitMethod;
             buttonSpec["form_fields"] = spec["fields"];
 
-            QObject *submitButton = m_factory->create("QPushButton", buttonSpec, targetParent);
+            QObject* submitButton = m_factory->create("QPushButton", buttonSpec, targetParent);
             if (submitButton)
             {
-                QQuickItem *buttonItem = qobject_cast<QQuickItem *>(submitButton);
+                QQuickItem* buttonItem = qobject_cast<QQuickItem*>(submitButton);
                 if (buttonItem)
                 {
                     buttonItem->setParentItem(targetParent);
@@ -469,7 +460,7 @@ void JsonUiRenderer::updateSubmitButtonState()
     }
 
     bool allValid = true;
-    for (QQuickItem *item : m_currentFormFields)
+    for (QQuickItem* item : m_currentFormFields)
     {
         if (!item)
             continue;
@@ -482,8 +473,7 @@ void JsonUiRenderer::updateSubmitButtonState()
     }
 
     m_currentSubmitButton->setProperty("enabled", allValid);
-    qDebug() << "updateSubmitButtonState: allValid=" << allValid
-             << "fields=" << m_currentFormFields.size();
+    qDebug() << "updateSubmitButtonState: allValid=" << allValid << "fields=" << m_currentFormFields.size();
 }
 
 void JsonUiRenderer::onFieldValidationChanged(bool valid)
@@ -492,12 +482,12 @@ void JsonUiRenderer::onFieldValidationChanged(bool valid)
     updateSubmitButtonState();
 }
 
-QObject *JsonUiRenderer::findWidget(const QString &id) const
+QObject* JsonUiRenderer::findWidget(const QString& id) const
 {
     return m_widgets.value(id, nullptr);
 }
 
-void JsonUiRenderer::updateWidgetData(const QString &id, const QJsonObject &data)
+void JsonUiRenderer::updateWidgetData(const QString& id, const QJsonObject& data)
 {
     Q_UNUSED(id);
     Q_UNUSED(data);
@@ -510,7 +500,7 @@ void JsonUiRenderer::clearWidgets()
     m_currentSubmitButton = nullptr;
 }
 
-void JsonUiRenderer::onDataReady(const QString &widgetId, const QJsonDocument &data)
+void JsonUiRenderer::onDataReady(const QString& widgetId, const QJsonDocument& data)
 {
     qDebug() << "DATA READY for widget:" << widgetId << "data size=" << data.toJson().size();
     if (m_lastLayout)
@@ -520,19 +510,17 @@ void JsonUiRenderer::onDataReady(const QString &widgetId, const QJsonDocument &d
     }
 }
 
-void JsonUiRenderer::onDataError(const QString &widgetId, const QString &error,
-                                 const QString &endpoint, int httpCode)
+void JsonUiRenderer::onDataError(const QString& widgetId, const QString& error, const QString& endpoint, int httpCode)
 {
-    qWarning() << "DATA ERROR for widget:" << widgetId << "Error:" << error
-               << "Endpoint:" << endpoint << "HTTP:" << httpCode;
+    qWarning() << "DATA ERROR for widget:" << widgetId << "Error:" << error << "Endpoint:" << endpoint << "HTTP:" << httpCode;
 }
 
-void JsonUiRenderer::onDataProgress(const QString &widgetId, int percent)
+void JsonUiRenderer::onDataProgress(const QString& widgetId, int percent)
 {
     qDebug() << "DATA PROGRESS for widget:" << widgetId << percent << "%";
 }
 
-void JsonUiRenderer::setDataManager(DataManager *dataManager)
+void JsonUiRenderer::setDataManager(DataManager* dataManager)
 {
     if (m_dataManager != dataManager)
     {
@@ -544,8 +532,8 @@ void JsonUiRenderer::refreshAllWidgets()
 {
     if (m_lastLayout)
     {
-        QList<QQuickItem *> items = m_lastLayout->childItems();
-        for (QQuickItem *item : items)
+        QList<QQuickItem*> items = m_lastLayout->childItems();
+        for (QQuickItem* item : items)
         {
             if (item)
             {

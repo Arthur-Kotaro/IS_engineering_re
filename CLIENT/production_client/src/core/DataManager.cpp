@@ -8,8 +8,7 @@
 #include <QUrl>
 #include <QUrlQuery>
 
-DataManager::DataManager(QObject *parent)
-    : QObject(parent), m_network(new QNetworkAccessManager(this))
+DataManager::DataManager(QObject* parent) : QObject(parent), m_network(new QNetworkAccessManager(this))
 {
     connect(m_network, &QNetworkAccessManager::finished, this, &DataManager::handleReply);
     qDebug() << "DataManager initialized";
@@ -20,7 +19,7 @@ DataManager::~DataManager()
     cancelAllRequests();
 }
 
-void DataManager::requestData(const QString &widgetId, const QJsonObject &dataSpec)
+void DataManager::requestData(const QString& widgetId, const QJsonObject& dataSpec)
 {
     QString source = dataSpec["source"].toString("inline");
 
@@ -38,14 +37,14 @@ void DataManager::requestData(const QString &widgetId, const QJsonObject &dataSp
     }
 }
 
-void DataManager::processInlineData(const QString &widgetId, const QJsonObject &dataSpec)
+void DataManager::processInlineData(const QString& widgetId, const QJsonObject& dataSpec)
 {
     QJsonDocument doc(dataSpec);
     emit dataReady(widgetId, doc);
     qDebug() << "DataManager: inline data for" << widgetId;
 }
 
-void DataManager::processEndpointData(const QString &widgetId, const QJsonObject &dataSpec)
+void DataManager::processEndpointData(const QString& widgetId, const QJsonObject& dataSpec)
 {
     QString url = buildUrl(dataSpec);
 
@@ -65,7 +64,7 @@ void DataManager::processEndpointData(const QString &widgetId, const QJsonObject
         }
     }
 
-    PendingRequest *request = new PendingRequest();
+    PendingRequest* request = new PendingRequest();
     request->widgetId = widgetId;
     request->url = url;
     request->attempt = 0;
@@ -74,7 +73,9 @@ void DataManager::processEndpointData(const QString &widgetId, const QJsonObject
     request->timeoutTimer = new QTimer(this);
     request->timeoutTimer->setSingleShot(true);
     request->timeoutTimer->setInterval(m_timeout);
-    connect(request->timeoutTimer, &QTimer::timeout, this,
+    connect(request->timeoutTimer,
+            &QTimer::timeout,
+            this,
             [this, request]()
             {
                 if (request->reply)
@@ -90,7 +91,7 @@ void DataManager::processEndpointData(const QString &widgetId, const QJsonObject
     sendRequest(request);
 }
 
-QString DataManager::buildUrl(const QJsonObject &dataSpec)
+QString DataManager::buildUrl(const QJsonObject& dataSpec)
 {
     QString urlTemplate = dataSpec["url"].toString();
     QString url = substituteParameters(urlTemplate);
@@ -99,7 +100,7 @@ QString DataManager::buildUrl(const QJsonObject &dataSpec)
     {
         QJsonObject params = dataSpec["params"].toObject();
         QUrlQuery query;
-        for (const QString &key : params.keys())
+        for (const QString& key : params.keys())
         {
             QString value = substituteParameters(params[key].toString());
             query.addQueryItem(key, value);
@@ -113,10 +114,10 @@ QString DataManager::buildUrl(const QJsonObject &dataSpec)
     return url;
 }
 
-QString DataManager::substituteParameters(const QString &templateStr)
+QString DataManager::substituteParameters(const QString& templateStr)
 {
     QString result = templateStr;
-    for (const QString &key : m_parameters.keys())
+    for (const QString& key : m_parameters.keys())
     {
         QString placeholder = "{" + key + "}";
         result.replace(placeholder, m_parameters[key]);
@@ -124,7 +125,7 @@ QString DataManager::substituteParameters(const QString &templateStr)
     return result;
 }
 
-void DataManager::sendRequest(PendingRequest *request)
+void DataManager::sendRequest(PendingRequest* request)
 {
     request->attempt++;
 
@@ -136,8 +137,7 @@ void DataManager::sendRequest(PendingRequest *request)
         return;
     }
 
-    qDebug() << "DataManager: request" << request->attempt << "/" << request->maxAttempts << "for"
-             << request->widgetId << "→" << url.toString();
+    qDebug() << "DataManager: request" << request->attempt << "/" << request->maxAttempts << "for" << request->widgetId << "→" << url.toString();
 
     QNetworkRequest networkRequest(url);
     networkRequest.setHeader(QNetworkRequest::UserAgentHeader, "EngineeringClient/1.0");
@@ -146,10 +146,10 @@ void DataManager::sendRequest(PendingRequest *request)
     request->timeoutTimer->start();
 }
 
-void DataManager::handleReply(QNetworkReply *reply)
+void DataManager::handleReply(QNetworkReply* reply)
 {
     QString widgetId;
-    PendingRequest *request = nullptr;
+    PendingRequest* request = nullptr;
 
     for (auto it = m_pendingRequests.begin(); it != m_pendingRequests.end(); ++it)
     {
@@ -188,8 +188,7 @@ void DataManager::handleReply(QNetworkReply *reply)
 
         if (parseError.error != QJsonParseError::NoError)
         {
-            emit dataError(widgetId, "JSON parse error: " + parseError.errorString(), request->url,
-                           httpCode);
+            emit dataError(widgetId, "JSON parse error: " + parseError.errorString(), request->url, httpCode);
             finishRequest(request, false);
             return;
         }
@@ -204,21 +203,20 @@ void DataManager::handleReply(QNetworkReply *reply)
     }
     else
     {
-        emit dataError(widgetId, "HTTP error: " + QString::number(httpCode), request->url,
-                       httpCode);
+        emit dataError(widgetId, "HTTP error: " + QString::number(httpCode), request->url, httpCode);
         retryRequest(request);
     }
 }
 
-void DataManager::retryRequest(PendingRequest *request)
+void DataManager::retryRequest(PendingRequest* request)
 {
     if (request->attempt < request->maxAttempts)
     {
         int delay = (1 << (request->attempt - 1)) * 1000 + 500;
-        qDebug() << "DataManager: retry" << request->attempt + 1 << "for" << request->widgetId
-                 << "in" << delay << "ms";
+        qDebug() << "DataManager: retry" << request->attempt + 1 << "for" << request->widgetId << "in" << delay << "ms";
 
-        QTimer::singleShot(delay, this,
+        QTimer::singleShot(delay,
+                           this,
                            [this, request]()
                            {
                                if (m_pendingRequests.contains(request->widgetId))
@@ -229,14 +227,12 @@ void DataManager::retryRequest(PendingRequest *request)
     }
     else
     {
-        emit dataError(request->widgetId,
-                       "Max attempts exceeded (" + QString::number(request->maxAttempts) + ")",
-                       request->url, 0);
+        emit dataError(request->widgetId, "Max attempts exceeded (" + QString::number(request->maxAttempts) + ")", request->url, 0);
         finishRequest(request, false);
     }
 }
 
-void DataManager::finishRequest(PendingRequest *request, bool success, const QJsonDocument &data)
+void DataManager::finishRequest(PendingRequest* request, bool success, const QJsonDocument& data)
 {
     Q_UNUSED(success);
     Q_UNUSED(data);
@@ -254,11 +250,11 @@ void DataManager::finishRequest(PendingRequest *request, bool success, const QJs
     delete request;
 }
 
-void DataManager::cancelRequest(const QString &widgetId)
+void DataManager::cancelRequest(const QString& widgetId)
 {
     if (m_pendingRequests.contains(widgetId))
     {
-        PendingRequest *request = m_pendingRequests[widgetId];
+        PendingRequest* request = m_pendingRequests[widgetId];
         if (request->reply)
         {
             request->reply->abort();
@@ -270,7 +266,7 @@ void DataManager::cancelRequest(const QString &widgetId)
 
 void DataManager::cancelAllRequests()
 {
-    for (const QString &widgetId : m_pendingRequests.keys())
+    for (const QString& widgetId : m_pendingRequests.keys())
     {
         cancelRequest(widgetId);
     }
@@ -286,13 +282,13 @@ void DataManager::clearCache()
     m_cache.clear();
 }
 
-void DataManager::setParameter(const QString &name, const QString &value)
+void DataManager::setParameter(const QString& name, const QString& value)
 {
     m_parameters[name] = value;
     qDebug() << "DataManager: parameter set" << name << "=" << value;
 }
 
-QString DataManager::getParameter(const QString &name) const
+QString DataManager::getParameter(const QString& name) const
 {
     return m_parameters.value(name);
 }
@@ -303,7 +299,7 @@ void DataManager::clearParameters()
     m_parameters.clear();
 }
 
-void DataManager::removeParameter(const QString &name)
+void DataManager::removeParameter(const QString& name)
 {
     m_parameters.remove(name);
     qDebug() << "DataManager: parameter removed" << name;

@@ -1,13 +1,14 @@
 #ifndef TOKENREFRESHSERVER_H
 #define TOKENREFRESHSERVER_H
 
-#include <QObject>
-#include <QLocalServer>
 #include <QList>
+#include <QLocalServer>
+#include <QObject>
 
 class QLocalSocket;
 
-namespace UsersService {
+namespace UsersService
+{
 class AuthService;
 }
 
@@ -24,20 +25,29 @@ class TokenRefreshServer : public QObject
 {
     Q_OBJECT
 public:
-    explicit TokenRefreshServer(QObject *parent = nullptr);
+    explicit TokenRefreshServer(QObject* parent = nullptr);
     ~TokenRefreshServer();
 
     // Установить AuthService (для вызова refreshToken и получения currentSession)
-    void setAuthService(UsersService::AuthService* authService) { m_authService = authService; }
+    void setAuthService(UsersService::AuthService* authService)
+    {
+        m_authService = authService;
+    }
 
     // Установить имя сервера (по умолчанию "engineering_re_token_refresh")
-    void setServerName(const QString& name) { m_serverName = name; }
+    void setServerName(const QString& name)
+    {
+        m_serverName = name;
+    }
 
     bool listen();
     void stop();
 
     // Установить текущий refresh-token (обновляется из AuthService::tokenRefreshed)
-    void setCurrentRefreshToken(const QString& token) { m_currentRefreshToken = token; }
+    void setCurrentRefreshToken(const QString& token)
+    {
+        m_currentRefreshToken = token;
+    }
 
 public slots:
     // Вызывается из AuthService::tokenRefreshed

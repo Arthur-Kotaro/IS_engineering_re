@@ -15,8 +15,8 @@ class ConfigManager : public QObject
     Q_PROPERTY(QString darkScheme READ darkScheme WRITE setDarkScheme NOTIFY darkSchemeChanged)
     Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY fontSizeChanged)
 
-  public:
-    static ConfigManager *instance();
+public:
+    static ConfigManager* instance();
 
     QString theme() const
     {
@@ -39,28 +39,28 @@ class ConfigManager : public QObject
         return m_fontSize;
     }
 
-    Q_INVOKABLE void setTheme(const QString &theme);
-    Q_INVOKABLE void setColorScheme(const QString &colorScheme);
-    Q_INVOKABLE void setLightScheme(const QString &scheme);
-    Q_INVOKABLE void setDarkScheme(const QString &scheme);
+    Q_INVOKABLE void setTheme(const QString& theme);
+    Q_INVOKABLE void setColorScheme(const QString& colorScheme);
+    Q_INVOKABLE void setLightScheme(const QString& scheme);
+    Q_INVOKABLE void setDarkScheme(const QString& scheme);
     Q_INVOKABLE void setFontSize(int fontSize);
 
-  signals:
-    void themeChanged(const QString &theme);
-    void colorSchemeChanged(const QString &colorScheme);
-    void lightSchemeChanged(const QString &scheme);
-    void darkSchemeChanged(const QString &scheme);
+signals:
+    void themeChanged(const QString& theme);
+    void colorSchemeChanged(const QString& colorScheme);
+    void lightSchemeChanged(const QString& scheme);
+    void darkSchemeChanged(const QString& scheme);
     void fontSizeChanged(int fontSize);
 
-  private:
-    explicit ConfigManager(QObject *parent = nullptr);
+private:
+    explicit ConfigManager(QObject* parent = nullptr);
     ~ConfigManager();
 
     void load();
     void save();
     QString getConfigPath() const;
     QJsonObject readConfigFile();
-    void writeConfigFile(const QJsonObject &config);
+    void writeConfigFile(const QJsonObject& config);
 
     QString m_theme;
     QString m_colorScheme;
