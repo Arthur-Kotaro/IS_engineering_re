@@ -1,10 +1,11 @@
 #include "TaskModel.h"
-#include <QUuid>
+
 #include <QDebug>
+#include <QUuid>
 
-TaskModel::TaskModel(QObject *parent) : QAbstractListModel(parent) {}
+TaskModel::TaskModel(QObject* parent) : QAbstractListModel(parent) {}
 
-int TaskModel::rowCount(const QModelIndex &parent) const
+int TaskModel::rowCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent)
     return m_tasks.count();
@@ -29,27 +30,42 @@ QHash<int, QByteArray> TaskModel::roleNames() const
     return roles;
 }
 
-QVariant TaskModel::data(const QModelIndex &index, int role) const
+QVariant TaskModel::data(const QModelIndex& index, int role) const
 {
-    if (!index.isValid() || index.row() >= m_tasks.size()) return QVariant();
+    if (!index.isValid() || index.row() >= m_tasks.size())
+        return QVariant();
 
-    const Task &task = m_tasks[index.row()];
+    const Task& task = m_tasks[index.row()];
     switch (role)
     {
-        case GanttDefines::IdRole: return task.id;
-        case GanttDefines::TitleRole: return task.title;
-        case GanttDefines::ResponsibleRole: return task.responsible;
-        case GanttDefines::StartDateRole: return task.startDate;
-        case GanttDefines::EndDateRole: return task.endDate;
-        case GanttDefines::StatusRole: return static_cast<int>(task.status);
-        case GanttDefines::GroupIdRole: return task.groupId;
-        case GanttDefines::CommentRole: return task.comment;
-        case GanttDefines::ForecastStartRole: return task.forecastStart;
-        case GanttDefines::ForecastEndRole: return task.forecastEnd;
-        case GanttDefines::ProgressCurrentRole: return task.progressCurrent;
-        case GanttDefines::ProgressTotalRole: return task.progressTotal;
-        case GanttDefines::LocalGraphStateRole: return static_cast<int>(task.localGraphState);
-        default: return QVariant();
+    case GanttDefines::IdRole:
+        return task.id;
+    case GanttDefines::TitleRole:
+        return task.title;
+    case GanttDefines::ResponsibleRole:
+        return task.responsible;
+    case GanttDefines::StartDateRole:
+        return task.startDate;
+    case GanttDefines::EndDateRole:
+        return task.endDate;
+    case GanttDefines::StatusRole:
+        return static_cast<int>(task.status);
+    case GanttDefines::GroupIdRole:
+        return task.groupId;
+    case GanttDefines::CommentRole:
+        return task.comment;
+    case GanttDefines::ForecastStartRole:
+        return task.forecastStart;
+    case GanttDefines::ForecastEndRole:
+        return task.forecastEnd;
+    case GanttDefines::ProgressCurrentRole:
+        return task.progressCurrent;
+    case GanttDefines::ProgressTotalRole:
+        return task.progressTotal;
+    case GanttDefines::LocalGraphStateRole:
+        return static_cast<int>(task.localGraphState);
+    default:
+        return QVariant();
     }
 }
 
@@ -62,13 +78,13 @@ int TaskModel::findTaskIndex(const QString& taskId) const
 {
     for (int i = 0; i < m_tasks.size(); ++i)
     {
-        if (m_tasks[i].id == taskId) return i;
+        if (m_tasks[i].id == taskId)
+            return i;
     }
     return -1;
 }
 
-void TaskModel::addTask(const QString& groupId, const QString& title, const QString& responsible,
-                        const QDate& startDate, const QDate& endDate)
+void TaskModel::addTask(const QString& groupId, const QString& title, const QString& responsible, const QDate& startDate, const QDate& endDate)
 {
     beginInsertRows(QModelIndex(), m_tasks.size(), m_tasks.size());
     Task task;
@@ -104,11 +120,20 @@ void TaskModel::addTaskWithoutDates(const QString& groupId, const QString& title
     emit countChanged();
 }
 
-void TaskModel::addTaskWithId(const QString& taskId, const QString& groupId, const QString& title,
-                              const QString& responsible, const QDate& startDate, const QDate& endDate,
-                              const QDate& forecastStart, const QDate& forecastEnd, int status,
-                              int progressCurrent, int progressTotal, int localGraphState,
-                              const QString& comment, const QVariantList& dateHistory)
+void TaskModel::addTaskWithId(const QString& taskId,
+                              const QString& groupId,
+                              const QString& title,
+                              const QString& responsible,
+                              const QDate& startDate,
+                              const QDate& endDate,
+                              const QDate& forecastStart,
+                              const QDate& forecastEnd,
+                              int status,
+                              int progressCurrent,
+                              int progressTotal,
+                              int localGraphState,
+                              const QString& comment,
+                              const QVariantList& dateHistory)
 {
     beginInsertRows(QModelIndex(), m_tasks.size(), m_tasks.size());
     Task task;
@@ -159,15 +184,15 @@ void TaskModel::removeTask(const QString& taskId)
     if (index >= 0)
     {
         beginRemoveRows(QModelIndex(), index, index);
-        for (auto* entry : m_tasks[index].history) delete entry;
+        for (auto* entry : m_tasks[index].history)
+            delete entry;
         m_tasks.removeAt(index);
         endRemoveRows();
         emit countChanged();
     }
 }
 
-void TaskModel::updateTask(const QString& taskId, const QString& title, const QString& responsible,
-                           const QDate& startDate, const QDate& endDate, int status)
+void TaskModel::updateTask(const QString& taskId, const QString& title, const QString& responsible, const QDate& startDate, const QDate& endDate, int status)
 {
     int index = findTaskIndex(taskId);
     if (index >= 0)
@@ -184,8 +209,7 @@ void TaskModel::updateTask(const QString& taskId, const QString& title, const QS
     }
 }
 
-void TaskModel::updateTaskDates(const QString& taskId, const QDate& newStart, const QDate& newEnd,
-                                bool addToHistory, const QString& reason)
+void TaskModel::updateTaskDates(const QString& taskId, const QDate& newStart, const QDate& newEnd, bool addToHistory, const QString& reason)
 {
     int index = findTaskIndex(taskId);
     if (index >= 0 && newStart <= newEnd)
@@ -240,7 +264,8 @@ void TaskModel::updateForecastDates(const QString& taskId, const QDate& newForec
     if (index >= 0 && newForecastStart.isValid() && newForecastEnd.isValid() && newForecastStart <= newForecastEnd)
     {
         Task& task = m_tasks[index];
-        if (task.status == GanttDefines::TaskStatus::Completed) return;
+        if (task.status == GanttDefines::TaskStatus::Completed)
+            return;
 
         task.forecastStart = newForecastStart;
         task.forecastEnd = newForecastEnd;
@@ -257,7 +282,8 @@ void TaskModel::setTaskStatus(const QString& taskId, GanttDefines::TaskStatus st
     if (index >= 0)
     {
         Task& task = m_tasks[index];
-        if (task.status == status) return;
+        if (task.status == status)
+            return;
         task.status = status;
         QModelIndex modelIndex = createIndex(index, 0);
         emit dataChanged(modelIndex, modelIndex, {GanttDefines::StatusRole});
@@ -278,20 +304,28 @@ void TaskModel::setTaskComment(const QString& taskId, const QString& comment)
 void TaskModel::setTaskProgress(const QString& taskId, int current, int total)
 {
     int index = findTaskIndex(taskId);
-    if (index < 0) return;
+    if (index < 0)
+        return;
 
     Task& task = m_tasks[index];
     bool progressValid = (current >= 0 && total > 0 && current <= total);
 
-    if (!progressValid) { task.progressCurrent = -1; task.progressTotal = -1; }
-    else { task.progressCurrent = current; task.progressTotal = total; }
+    if (!progressValid)
+    {
+        task.progressCurrent = -1;
+        task.progressTotal = -1;
+    }
+    else
+    {
+        task.progressCurrent = current;
+        task.progressTotal = total;
+    }
 
     QModelIndex modelIndex = createIndex(index, 0);
     emit dataChanged(modelIndex, modelIndex, {GanttDefines::ProgressCurrentRole, GanttDefines::ProgressTotalRole});
     emit taskProgressChanged(taskId);
 
-    if (progressValid && task.progressCurrent == task.progressTotal
-        && task.status != GanttDefines::TaskStatus::Completed)
+    if (progressValid && task.progressCurrent == task.progressTotal && task.status != GanttDefines::TaskStatus::Completed)
     {
         setTaskStatus(taskId, GanttDefines::TaskStatus::Completed);
     }
@@ -300,8 +334,10 @@ void TaskModel::setTaskProgress(const QString& taskId, int current, int total)
 void TaskModel::setLocalGraphState(const QString& taskId, int state)
 {
     int index = findTaskIndex(taskId);
-    if (index < 0) return;
-    if (state < 0 || state > 3) return;
+    if (index < 0)
+        return;
+    if (state < 0 || state > 3)
+        return;
 
     m_tasks[index].localGraphState = static_cast<GanttDefines::LocalGraphState>(state);
     QModelIndex modelIndex = createIndex(index, 0);
@@ -328,7 +364,8 @@ QStringList TaskModel::getTasksForGroup(const QString& groupId) const
     QStringList result;
     for (const auto& task : m_tasks)
     {
-        if (task.groupId == groupId) result.append(task.id);
+        if (task.groupId == groupId)
+            result.append(task.id);
     }
     return result;
 }
@@ -372,32 +409,11 @@ QVariantMap TaskModel::getTask(const QString& taskId) const
     return QVariantMap();
 }
 
-void TaskModel::moveTask(const QString& taskId, int newPosition)
-{
-    int oldIndex = findTaskIndex(taskId);
-    if (oldIndex < 0 || oldIndex == newPosition || newPosition < 0 || newPosition >= m_tasks.size()) return;
-
-    beginMoveRows(QModelIndex(), oldIndex, oldIndex, QModelIndex(), newPosition > oldIndex ? newPosition + 1 : newPosition);
-    m_tasks.move(oldIndex, newPosition);
-    endMoveRows();
-}
-
-void TaskModel::moveTaskToGroup(const QString& taskId, const QString& newGroupId, int newPosition)
-{
-    int index = findTaskIndex(taskId);
-    if (index >= 0)
-    {
-        m_tasks[index].groupId = newGroupId;
-        moveTask(taskId, newPosition);
-        QModelIndex modelIndex = createIndex(index, 0);
-        emit dataChanged(modelIndex, modelIndex);
-    }
-}
-
 QList<HistoryEntry*> TaskModel::getTaskHistory(const QString& taskId) const
 {
     int index = findTaskIndex(taskId);
-    if (index >= 0) return m_tasks[index].history;
+    if (index >= 0)
+        return m_tasks[index].history;
     return QList<HistoryEntry*>();
 }
 
@@ -437,7 +453,8 @@ void TaskModel::clear()
     beginResetModel();
     for (auto& task : m_tasks)
     {
-        for (auto* entry : task.history) delete entry;
+        for (auto* entry : task.history)
+            delete entry;
     }
     m_tasks.clear();
     endResetModel();

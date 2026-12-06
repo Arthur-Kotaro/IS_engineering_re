@@ -5,7 +5,8 @@ function isValidDate(d)
     return d !== undefined && d !== null && !isNaN(new Date(d).getTime())
 }
 
-// Строит список строк для левой панели (GroupDelegate)
+// Строит список строк для левой панели (GroupDelegate).
+// taskOrdinal — индекс задачи в пределах группы (0..N-1), НЕ индекс строки.
 function buildGroupRows(taskModel, taskIds, mode)
 {
     var rows = []
@@ -17,20 +18,20 @@ function buildGroupRows(taskModel, taskIds, mode)
 
         if (mode === 0)
         {
-            rows.push({taskId: taskIds[i], rowKind: "target", data: taskData, isCompleted: isCompleted})
+            rows.push({taskId: taskIds[i], taskOrdinal: i, rowKind: "target", data: taskData, isCompleted: isCompleted})
         }
         else if (mode === 1)
         {
             if (isCompleted)
-                rows.push({taskId: taskIds[i], rowKind: "target", data: taskData, isCompleted: true})
+                rows.push({taskId: taskIds[i], taskOrdinal: i, rowKind: "target", data: taskData, isCompleted: true})
             else
-                rows.push({taskId: taskIds[i], rowKind: "forecast", data: taskData, isCompleted: false})
+                rows.push({taskId: taskIds[i], taskOrdinal: i, rowKind: "forecast", data: taskData, isCompleted: false})
         }
         else
         {
-            rows.push({taskId: taskIds[i], rowKind: "target", data: taskData, isCompleted: isCompleted})
+            rows.push({taskId: taskIds[i], taskOrdinal: i, rowKind: "target", data: taskData, isCompleted: isCompleted})
             if (!isCompleted)
-                rows.push({taskId: taskIds[i], rowKind: "forecast", data: taskData, isCompleted: false})
+                rows.push({taskId: taskIds[i], taskOrdinal: i, rowKind: "forecast", data: taskData, isCompleted: false})
         }
     }
     return rows
@@ -43,6 +44,8 @@ function createGridItem(taskData, taskId, rowKind, isCompleted, hasDates, isUnap
         type: "task",
         rowKind: rowKind,
         taskId: taskId,
+        groupId: taskData.groupId,
+        groupIndex: taskData.groupIndex,
         taskTitle: taskData.title,
         taskResponsible: taskData.responsible,
         forecastStart: taskData.forecastStart,
@@ -58,6 +61,7 @@ function createGridItem(taskData, taskId, rowKind, isCompleted, hasDates, isUnap
         progressTotal: taskData.progressTotal,
         hasConflict: false,
         rowIndex: 0,
+        taskIndex: -1,
         taskStart: null,
         taskEnd: null
     }

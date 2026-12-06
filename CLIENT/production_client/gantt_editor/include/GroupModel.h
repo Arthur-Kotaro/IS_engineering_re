@@ -10,17 +10,18 @@ class GroupModel : public QAbstractListModel
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
-    struct Group {
+    struct Group
+    {
         QString id;
         QString name;
         bool expanded;
         QString busUrl;
     };
 
-    explicit GroupModel(QObject *parent = nullptr);
+    explicit GroupModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
     Q_INVOKABLE void addGroup(const QString& name);
@@ -31,6 +32,9 @@ public:
     Q_INVOKABLE void renameGroup(const QString& groupId, const QString& newName);
     Q_INVOKABLE void setGroupExpanded(const QString& groupId, bool expanded);
     Q_INVOKABLE void moveGroup(const QString& groupId, int newPosition);
+    // Reorder: optimistic (клиент) + apply (WS diff)
+    Q_INVOKABLE void reorderGroup(const QString& groupId, int newSortOrder);
+    void applyReorderFromServer(const QString& groupId, int newSortOrder);
     Q_INVOKABLE QVariantMap getGroup(const QString& groupId) const;
     Q_INVOKABLE QStringList getGroupIds() const;
     Q_INVOKABLE QString getBusUrl(const QString& groupId) const;

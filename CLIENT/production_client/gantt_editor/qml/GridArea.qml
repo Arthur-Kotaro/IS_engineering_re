@@ -25,7 +25,7 @@ Rectangle
     property var visibleItems: []
     property int updateCounter: 0
     property var taskContextMenu: null
-    property string hoveredTaskId: ""
+    readonly property string hoveredTaskId: DragState.hoveredTaskId
     property var timeLineRef: currentTimeLine
 
     property bool showTargetStartLine: false
@@ -97,6 +97,12 @@ Rectangle
 
     Connections
     {
+        target: DragState
+        function onCenterTaskRequested(taskId) { root.centerOnTask(taskId) }
+    }
+
+    Connections
+    {
         target: projectController
         function onProjectDataChanged() { updateData() }
         function onProjectLoaded() { updateData() }
@@ -162,7 +168,7 @@ Rectangle
     function updateData()
     {
         if (!projectController || !projectController.projectData) return
-        console.log("[GridArea] updateData START")
+        // console.log("[GridArea] updateData START")
         if (isPure)
         {
             var now = new Date()
@@ -290,16 +296,16 @@ Rectangle
         root.height = contentHeight
 
         tasksRepeater.model = visibleItems
-        console.log("[GridArea] isPure=", isPure,
-                    " localMode=", localMode,
-                    " displayStart=", displayStart,
-                    " displayEnd=", displayEnd,
-                    " totalDays=", totalDays,
-                    " gridWidth=", gridWidth,
-                    " totalRows=", totalRows,
-                    " contentHeight=", contentHeight,
-                    " visibleItems=", visibleItems.length,
-                    " width=", root.width)
+        // console.log("[GridArea] isPure=", isPure,
+        //             " localMode=", localMode,
+        //             " displayStart=", displayStart,
+        //             " displayEnd=", displayEnd,
+        //             " totalDays=", totalDays,
+        //             " gridWidth=", gridWidth,
+        //             " totalRows=", totalRows,
+        //             " contentHeight=", contentHeight,
+        //             " visibleItems=", visibleItems.length,
+        //             " width=", root.width)
         updateTargetDateLines()
         backgroundCanvas.refresh()
         dependencyCanvas.refresh()
@@ -436,9 +442,8 @@ Rectangle
         delegate: TaskRow
         {
             width: root.width
-            y: index * root.rowHeight
+            rowIndex: index
             height: root.rowHeight
-
             rowData: modelData
             rowHeight: root.rowHeight
             displayStart: root.displayStart
@@ -450,7 +455,7 @@ Rectangle
             updateCounter: root.updateCounter
             externalFlickable: root.externalFlickable
             taskContextMenu: root.taskContextMenu
-            hoveredTaskId: root.hoveredTaskId
+            hoveredTaskId: DragState.hoveredTaskId
         }
     }
 

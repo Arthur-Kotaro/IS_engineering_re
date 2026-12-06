@@ -1,21 +1,22 @@
 #ifndef PROJECTCONTROLLER_H
 #define PROJECTCONTROLLER_H
 
-#include <QObject>
-#include <QSet>
-#include <QJsonArray>
-#include <QVariantList>
-#include <functional>
+#include "DependencyController.h"
+#include "ExportManager.h"
+#include "GanttApiClient.h"
+#include "LocalGraphController.h"
 #include "ProjectData.h"
 #include "ResourceManager.h"
 #include "SettingsManager.h"
-#include "ExportManager.h"
 #include "TaskController.h"
-#include "LocalGraphController.h"
-#include "DependencyController.h"
-#include "GanttApiClient.h"
-#include "WebSocketClient.h"
 #include "TokenRefreshClient.h"
+#include "WebSocketClient.h"
+
+#include <QJsonArray>
+#include <QObject>
+#include <QSet>
+#include <QVariantList>
+#include <functional>
 
 class ProjectController : public QObject
 {
@@ -37,7 +38,7 @@ class ProjectController : public QObject
     Q_PROPERTY(QVariantList projectMembers READ get_projectMembers NOTIFY projectMembersChanged)
 
 public:
-    explicit ProjectController(QObject *parent = nullptr);
+    explicit ProjectController(QObject* parent = nullptr);
 
     ProjectData* get_projectData() const;
     ResourceManager* get_resourceManager() const;
@@ -56,7 +57,10 @@ public:
     bool get_canEdit() const;
     bool get_isApproved() const;
     bool get_isLocalGraph() const;
-    QVariantList get_projectMembers() const { return m_projectMembers; }
+    QVariantList get_projectMembers() const
+    {
+        return m_projectMembers;
+    }
 
     Q_INVOKABLE void loadFromServer(const QString& mgId, const QString& token);
     Q_INVOKABLE bool openLocalGraphProcess(const QString& taskId, const QString& busUrl);
@@ -71,17 +75,13 @@ public:
     Q_INVOKABLE void deleteGroup(const QString& groupId);
 
     // Задачи: создание
-    Q_INVOKABLE void createTask(const QString& groupId, const QString& title,
-                                 const QString& responsible, const QDate& startDate, const QDate& endDate);
-    Q_INVOKABLE void createTaskWithoutDates(const QString& groupId, const QString& title,
-                                             const QString& responsible);
+    Q_INVOKABLE void createTask(const QString& groupId, const QString& title, const QString& responsible, const QDate& startDate, const QDate& endDate);
+    Q_INVOKABLE void createTaskWithoutDates(const QString& groupId, const QString& title, const QString& responsible);
     Q_INVOKABLE void createTasksBatch(const QVariantList& tasks, const QVariantList& dependencies);
 
     // Задачи: обновление (МГ)
-    Q_INVOKABLE void updateTaskDates(const QString& taskId, const QDate& start, const QDate& end,
-                                     const QString& reason = QString());
-    Q_INVOKABLE void updateTaskForecast(const QString& taskId, const QDate& fs, const QDate& fe,
-                                        const QString& reason = QString());
+    Q_INVOKABLE void updateTaskDates(const QString& taskId, const QDate& start, const QDate& end, const QString& reason = QString());
+    Q_INVOKABLE void updateTaskForecast(const QString& taskId, const QDate& fs, const QDate& fe, const QString& reason = QString());
     Q_INVOKABLE void updateTaskResponsible(const QString& taskId, int responsibleId);
     Q_INVOKABLE void updateTaskStatus(const QString& taskId, int status);
     Q_INVOKABLE void updateTaskProgress(const QString& taskId, int current, int total);
@@ -92,9 +92,11 @@ public:
     // Задачи: обновление (ЛГ)
     Q_INVOKABLE void updateLocalTaskDates(const QString& taskId, const QDate& start, const QDate& end);
 
+    Q_INVOKABLE void reorderTaskOnServer(const QString& taskId, int newSortOrder, const QString& groupId);
+    Q_INVOKABLE void reorderGroupOnServer(const QString& groupId, int newSortOrder);
+
     // Вехи
-    Q_INVOKABLE void updateMilestoneDate(const QString& milestoneId, const QDate& newDate,
-                                         const QString& reason = QString());
+    Q_INVOKABLE void updateMilestoneDate(const QString& milestoneId, const QDate& newDate, const QString& reason = QString());
     Q_INVOKABLE void completeMilestone(const QString& milestoneId, const QDate& actualDate);
 
     // Статус МГ
@@ -197,14 +199,10 @@ private:
     QJsonArray m_viewableProjects;
     QVariantList m_projectMembers;
 
-    void _put(const QString& path, const QJsonObject& body,
-              std::function<void(int, const QByteArray&)> onDone);
-    void _post(const QString& path, const QJsonObject& body,
-               std::function<void(int, const QByteArray&)> onDone);
-    void _del(const QString& path,
-              std::function<void(int, const QByteArray&)> onDone);
-    void _get(const QString& path,
-              std::function<void(int, const QByteArray&)> onDone);
+    void _put(const QString& path, const QJsonObject& body, std::function<void(int, const QByteArray&)> onDone);
+    void _post(const QString& path, const QJsonObject& body, std::function<void(int, const QByteArray&)> onDone);
+    void _del(const QString& path, std::function<void(int, const QByteArray&)> onDone);
+    void _get(const QString& path, std::function<void(int, const QByteArray&)> onDone);
 };
 
 #endif // PROJECTCONTROLLER_H

@@ -2,6 +2,18 @@
 .import "NodeLayout.js" as NodeLayout
 .import "RowBuilder.js" as RowBuilder
 
+function isOverdue(taskData)
+{
+    if (!taskData) return false
+    if (taskData.status === 1) return false
+    var e = taskData.endDate
+    if (!e) return false
+    var ed = new Date(e)
+    if (isNaN(ed.getTime())) return false
+    var today = new Date(); today.setHours(0, 0, 0, 0)
+    return ed < today
+}
+
 function buildLayout(context)
 {
     var localMode = context.localMode
@@ -26,7 +38,7 @@ function buildLayout(context)
     var items = []
     var taskCounter = 0
 
-    function pushRow(taskData, taskId, kind, startDate, endDate, rowHasDates, rowIsUnapproved)
+    function pushRow(taskData, taskId, kind, startDate, endDate, rowHasDates, rowIsUnapproved, groupIndex, taskIndex)
     {
         var nodeXVal = 0
         if (!rowHasDates && !rowIsUnapproved)
@@ -41,7 +53,10 @@ function buildLayout(context)
         item.taskStart = startDate
         item.taskEnd = endDate
         item.type = "task"
-        
+        item.groupIndex = groupIndex
+        item.taskIndex = taskIndex
+        item.isOverdue = (kind === "target") && isOverdue(taskData)
+
         items.push(item)
         taskCounter++
     }
@@ -54,8 +69,7 @@ function buildLayout(context)
             var hasDatesL = RowBuilder.isValidDate(tdL.startDate) && RowBuilder.isValidDate(tdL.endDate)
             var hasFcL = RowBuilder.isValidDate(tdL.forecastStart) && RowBuilder.isValidDate(tdL.forecastEnd)
             var isUnapprovedL = !hasDatesL && hasFcL
-            
-            pushRow(tdL, tdL.id, "target", tdL.startDate, tdL.endDate, hasDatesL, isUnapprovedL)
+            pushRow(tdL, tdL.id, "target", tdL.startDate, tdL.endDate, hasDatesL, isUnapprovedL, 0, li)
         }
     }
     else
@@ -67,7 +81,7 @@ function buildLayout(context)
             var groupName = groups.getGroupName(i)
             var expanded = groups.isExpanded(i)
 
-            items.push({type: "group", id: groupId, name: groupName, rowIndex: taskCounter})
+            items.push({type: "group", id: groupId, name: groupName, rowIndex: taskCounter, groupIndex: i})
             taskCounter++
 
             if (expanded)
@@ -85,25 +99,25 @@ function buildLayout(context)
 
                     if (mode === 0)
                     {
-                        pushRow(taskData, tasks[j], "target", taskData.startDate, taskData.endDate, hasDates, isUnapproved)
+                        pushRow(taskData, tasks[j], "target", taskData.startDate, taskData.endDate, hasDates, isUnapproved, i, j)
                     }
                     else if (mode === 1)
                     {
-                        if (isCompleted || !hasFc) 
-                            pushRow(taskData, tasks[j], "target", taskData.startDate, taskData.endDate, hasDates, isUnapproved)
+                        if (isCompleted || !hasFc)
+                            pushRow(taskData, tasks[j], "target", taskData.startDate, taskData.endDate, hasDates, isUnapproved, i, j)
                         else
                         {
                             var fHasDates1 = RowBuilder.isValidDate(taskData.forecastStart) && RowBuilder.isValidDate(taskData.forecastEnd)
-                            pushRow(taskData, tasks[j], "forecast", taskData.forecastStart, taskData.forecastEnd, fHasDates1, isUnapproved)
+                            pushRow(taskData, tasks[j], "forecast", taskData.forecastStart, taskData.forecastEnd, fHasDates1, isUnapproved, i, j)
                         }
                     }
                     else
                     {
-                        pushRow(taskData, tasks[j], "target", taskData.startDate, taskData.endDate, hasDates, isUnapproved)
+                        pushRow(taskData, tasks[j], "target", taskData.startDate, taskData.endDate, hasDates, isUnapproved, i, j)
                         if (!isCompleted)
                         {
                             var fHasDates2 = RowBuilder.isValidDate(taskData.forecastStart) && RowBuilder.isValidDate(taskData.forecastEnd)
-                            pushRow(taskData, tasks[j], "forecast", taskData.forecastStart, taskData.forecastEnd, fHasDates2, isUnapproved)
+                            pushRow(taskData, tasks[j], "forecast", taskData.forecastStart, taskData.forecastEnd, fHasDates2, isUnapproved, i, j)
                         }
                     }
                 }

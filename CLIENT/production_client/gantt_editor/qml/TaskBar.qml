@@ -78,8 +78,10 @@ Rectangle
     color: getBarColor()
     opacity: getBarOpacity()
     radius: 4
-    border.color: (rowData && rowData.hasConflict === true) ? "#FF4444" : "transparent"
-    border.width: (rowData && rowData.hasConflict === true) ? 2 : 0
+    readonly property bool isOverdueBar: rowData && rowData.isOverdue === true
+    readonly property bool isRedBorder: (rowData && rowData.hasConflict === true) || isOverdueBar
+    border.color: isRedBorder ? "#FF4444" : "transparent"
+    border.width: isRedBorder ? 2 : 0
 
     Rectangle
     {

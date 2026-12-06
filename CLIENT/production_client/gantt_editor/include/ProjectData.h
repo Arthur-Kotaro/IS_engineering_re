@@ -1,17 +1,18 @@
 #ifndef PROJECTDATA_H
 #define PROJECTDATA_H
 
-#include <QObject>
-#include <QDate>
-#include <QDateTime>
-#include <QString>
-#include <QStringList>
-#include <QVariantMap>
-#include <QVariantList>
-#include "TaskModel.h"
+#include "DependencyModel.h"
 #include "GroupModel.h"
 #include "MilestoneModel.h"
-#include "DependencyModel.h"
+#include "TaskModel.h"
+
+#include <QDate>
+#include <QDateTime>
+#include <QObject>
+#include <QString>
+#include <QStringList>
+#include <QVariantList>
+#include <QVariantMap>
 
 class ProjectSerializer;
 
@@ -43,7 +44,7 @@ class ProjectData : public QObject
     Q_PROPERTY(bool canEdit READ get_canEdit WRITE set_CanEdit NOTIFY canEditChanged)
 
 public:
-    explicit ProjectData(QObject *parent = nullptr);
+    explicit ProjectData(QObject* parent = nullptr);
 
     QString get_projectName() const;
     void set_ProjectName(const QString& name);
@@ -75,13 +76,22 @@ public:
     int get_graphKindInt() const;
     void set_GraphKindInt(int kind);
 
-    bool get_isApproved() const { return m_isApproved; }
+    bool get_isApproved() const
+    {
+        return m_isApproved;
+    }
     void set_IsApproved(bool approved);
 
-    QString get_typologyName() const { return m_typologyName; }
+    QString get_typologyName() const
+    {
+        return m_typologyName;
+    }
     void set_TypologyName(const QString& t);
 
-    QString get_mgId() const { return m_mgId; }
+    QString get_mgId() const
+    {
+        return m_mgId;
+    }
     void set_MgId(const QString& id);
 
     Q_INVOKABLE QDate getLinkedTargetStart() const;
@@ -100,10 +110,16 @@ public:
     MilestoneModel* get_milestoneModel() const;
     DependencyModel* get_dependencyModel() const;
 
-    bool get_isPure() const { return m_isPure; }
+    bool get_isPure() const
+    {
+        return m_isPure;
+    }
     void set_IsPure(bool pure);
 
-    bool get_canEdit() const { return m_canEdit; }
+    bool get_canEdit() const
+    {
+        return m_canEdit;
+    }
     void set_CanEdit(bool can);
 
     Q_INVOKABLE void clear();
@@ -119,7 +135,10 @@ public:
     Q_INVOKABLE int getConflictCount() const;
     Q_INVOKABLE QVariantList getConflictingTaskIds() const;
 
-    Q_INVOKABLE QStringList getValidationErrors() const { return m_validationErrors; }
+    Q_INVOKABLE QStringList getValidationErrors() const
+    {
+        return m_validationErrors;
+    }
     Q_INVOKABLE bool fromSerializerJson(const QVariantMap& json);
 
 signals:
